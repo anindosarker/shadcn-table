@@ -38,6 +38,11 @@ async function openMenu(page, wrapper, label) {
 
 /** The feature's visible marker inside an example wrapper. */
 async function marker(wrapper, id, label, selector, check) {
+  await wrapper
+    .locator(selector)
+    .first()
+    .waitFor({ timeout: 10000 })
+    .catch(() => {});
   const n = await wrapper.locator(selector).count();
   check(`${id}: ${label}`, n > 0, `found=${n}`);
 }
