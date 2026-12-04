@@ -11,7 +11,7 @@ publishes the section as the GitHub release notes.
 
 ### Docs
 
-#### Spec 01
+#### Spec 01 Examples entry
 
 - Every Examples link of the docs site (the section tabs, the top navigation, the home page link, the footer and the 404 page) opens the first example directly; the old address `/docs/examples` still redirects there (D1).
 - With the address `/docs/examples` in the browser, the sidebar shows only the Examples section with the first example active, and the breadcrumb and the previous/next control show the first example, instead of every docs section (D1).
