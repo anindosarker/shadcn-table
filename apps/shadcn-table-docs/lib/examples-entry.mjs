@@ -1,10 +1,11 @@
 /**
- * The Examples section has no index page (docs-layout L13): `/docs/examples`
- * redirects (next.config.mjs) to the first example in
- * content/docs/examples/meta.json order. Site navigation (section tabs, top
- * nav, home page nav and footer) links `/docs/examples`, so its Examples link
- * stays active on every example page; content links name an example page
- * itself.
+ * The Examples section has no index page (docs-layout L13). Every Examples
+ * link of the site (section tabs, top nav, home page link, footer, 404 page)
+ * targets FIRST_EXAMPLE_URL, the first example in
+ * content/docs/examples/meta.json order, so a click never goes through a
+ * redirect; the section tab stays active on every example page by its
+ * `/docs/examples` prefix. `/docs/examples` redirects (next.config.mjs) to
+ * the same page, for links from other sites and for bookmarks (v1.1.x D1).
  *
  * Plain ESM so next.config.mjs can import it; tsconfig has `allowJs`, so the
  * app imports it with types from the JSDoc.
