@@ -2,7 +2,7 @@
 
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { use } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname } from 'fumadocs-core/framework';
 import { useTreeContext } from 'fumadocs-ui/contexts/tree';
 import { ExternalLinkIcon } from 'lucide-react';
 import { SidebarItem as BaseSidebarItem } from 'fumadocs-ui/components/sidebar/base';

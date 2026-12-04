@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { usePathname } from 'fumadocs-core/framework';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui-radix/tabs';
 
 export interface ExampleTab {
