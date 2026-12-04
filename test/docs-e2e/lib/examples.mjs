@@ -16,7 +16,10 @@ import {
 } from './helpers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { FIRST_EXAMPLE_URL } from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
+import {
+  EXAMPLES_URL,
+  FIRST_EXAMPLE_URL,
+} from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
 import { TAB_VALUES } from '../../../apps/shadcn-table-docs/lib/base-tabs.mjs';
 import {
   MORE_DIR,
@@ -669,6 +672,151 @@ const storyPage =
       check(`${id}: sidebar row ${row}`, active.startsWith(`${row}. `), active);
   };
 
+/**
+ * v1.1.x D1: the docs chrome in the state of the first example, whatever the
+ * browser address: the Examples tab active, the sidebar holding only the
+ * Examples section with numbered rows and the first row active, the
+ * breadcrumb Docs, Examples, the first example's title, and the preview
+ * block's previous/next control.
+ */
+async function firstExampleChrome(page, check, label) {
+  await page
+    .locator('#nd-sidebar a[data-active="true"]')
+    .first()
+    .waitFor({ timeout: 10000 })
+    .catch(() => {});
+  const tabs = await page
+    .locator('nav[aria-label="Sections"] a[data-active]')
+    .allTextContents();
+  check(
+    `${label}: Examples tab active`,
+    tabs.map((t) => t.trim()).join(',') === 'Examples',
+    tabs.join(','),
+  );
+  const rows = await page
+    .locator('#nd-sidebar a[href^="/docs/"]')
+    .evaluateAll((els) =>
+      els.map((el) => [el.getAttribute('href'), el.textContent?.trim() ?? '']),
+    );
+  const outside = rows.filter(([href]) => !href.startsWith(`${EXAMPLES_URL}/`));
+  check(
+    `${label}: sidebar holds only the Examples section`,
+    rows.length > 0 && outside.length === 0,
+    outside
+      .slice(0, 3)
+      .map(([href]) => href)
+      .join(', '),
+  );
+  check(
+    `${label}: sidebar rows numbered`,
+    /^1\. /.test(rows[0]?.[1] ?? ''),
+    rows[0]?.[1] ?? 'no row',
+  );
+  const active = page.locator('#nd-sidebar a[data-active="true"]');
+  const activeHref = await active
+    .first()
+    .getAttribute('href')
+    .catch(() => null);
+  check(
+    `${label}: first example row active`,
+    (await active.count()) === 1 && activeHref === FIRST_EXAMPLE_URL,
+    String(activeHref),
+  );
+  const title = ((await page.locator('h1').first().textContent()) ?? '').trim();
+  const crumbs = (
+    await page
+      .locator('.docs-page-bar > div')
+      .first()
+      .innerText()
+      .catch(() => '')
+  )
+    .split('\n')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  check(
+    `${label}: breadcrumb Docs, Examples, ${title}`,
+    title !== '' && crumbs.join(' > ') === `Docs > Examples > ${title}`,
+    crumbs.join(' > '),
+  );
+  const steps = page.locator(
+    'article [data-mode] header button[aria-label^="Previous"], article [data-mode] header button[aria-label^="Next"]',
+  );
+  check(
+    `${label}: preview block previous/next control`,
+    (await steps.count()) === 2,
+    `buttons=${await steps.count()}`,
+  );
+}
+
+/** Whether the page still holds the marker set before a navigation. */
+const clientNav = (page) =>
+  page.evaluate(() => window.__stClientNav === true).catch(() => false);
+
+/**
+ * v1.1.x D1: each Examples link is a client navigation to the first example
+ * (a `window` marker set before the click is still there after it, so a
+ * full load fails), and the chrome then shows the first example: the home
+ * page's top navigation, its Examples link and its footer link, and the
+ * Examples tab on a page of another section.
+ */
+async function examplesLinks(page, check) {
+  const origin = new URL(page.url()).origin;
+  const links = [
+    ['top navigation', '/', 'nav[aria-label="Primary"] a'],
+    ['home page link', '/', '.v12-cta a'],
+    ['footer link', '/', 'footer a'],
+    ['Examples tab', '/docs/guides', 'nav[aria-label="Sections"] a'],
+  ];
+  for (const [name, from, selector] of links) {
+    const label = `click ${name} from ${from}`;
+    await page.goto(origin + from, {
+      waitUntil: 'networkidle',
+      timeout: 90000,
+    });
+    await page.evaluate(() => (window.__stClientNav = true));
+    const link = page
+      .locator(selector)
+      .filter({ hasText: /^\s*Examples\s*$/ })
+      .first();
+    await link.scrollIntoViewIfNeeded().catch(() => {});
+    await link.click();
+    await page
+      .waitForURL(`**${FIRST_EXAMPLE_URL}`, { timeout: 30000 })
+      .catch(() => {});
+    await page.waitForTimeout(500);
+    check(`${label}: client navigation`, await clientNav(page));
+    check(
+      `${label}: address is the first example`,
+      new URL(page.url()).pathname === FIRST_EXAMPLE_URL,
+      page.url(),
+    );
+    await firstExampleChrome(page, check, label);
+  }
+}
+
+/**
+ * v1.1.x D1: the section address with no page, set without a reload on the
+ * first example, keeps the address and shows the chrome of the first
+ * example, not the whole docs tree.
+ */
+async function examplesSectionAddress(page, check) {
+  const origin = new URL(page.url()).origin;
+  const label = `address ${EXAMPLES_URL} with no reload`;
+  await page.goto(origin + FIRST_EXAMPLE_URL, {
+    waitUntil: 'networkidle',
+    timeout: 90000,
+  });
+  await page.evaluate(() => (window.__stClientNav = true));
+  await page.evaluate((url) => history.pushState(null, '', url), EXAMPLES_URL);
+  await page.waitForTimeout(1000);
+  check(
+    `${label}: address kept`,
+    new URL(page.url()).pathname === EXAMPLES_URL && (await clientNav(page)),
+    page.url(),
+  );
+  await firstExampleChrome(page, check, label);
+}
+
 const checks = {
   '/docs/examples/advanced': async ({ page, check }) => {
     const w = await example(page, 'advanced', check);
@@ -950,6 +1098,8 @@ const checks = {
       page.url(),
     );
     await sectionFrame(page, check, 'Examples');
+    await examplesLinks(page, check);
+    await examplesSectionAddress(page, check);
   },
   '/docs/examples/faceted-values': examplePage(
     'enable-filter-facet-values',
