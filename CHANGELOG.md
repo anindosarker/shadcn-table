@@ -16,6 +16,10 @@ publishes the section as the GitHub release notes.
 - Every Examples link of the docs site (the section tabs, the top navigation, the home page link, the footer and the 404 page) opens the first example directly; the old address `/docs/examples` still redirects there (D1).
 - With the address `/docs/examples` in the browser, the sidebar shows only the Examples section with the first example active, and the breadcrumb and the previous/next control show the first example, instead of every docs section (D1).
 
+#### Spec 01 Docs crumb target
+
+- The "Docs" breadcrumb on every docs page now links the Introduction page itself, so a click shows that page's sidebar and breadcrumb; `/docs` still redirects there (D3).
+
 ## 1.0.2 - 2026-11-27
 
 ### Docs

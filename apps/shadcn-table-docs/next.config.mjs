@@ -1,4 +1,5 @@
 import { createMDX } from 'fumadocs-mdx/next';
+import { DOCS_ENTRY_URL } from './lib/docs-entry.mjs';
 import { EXAMPLES_URL, FIRST_EXAMPLE_URL } from './lib/examples-entry.mjs';
 
 const withMDX = createMDX({ agentRules: false });
@@ -113,7 +114,7 @@ const config = {
     },
     {
       source: '/docs',
-      destination: '/docs/getting-started/introduction',
+      destination: DOCS_ENTRY_URL,
       permanent: true,
     },
     // The Examples section has no index page; its entry is the first example
@@ -126,7 +127,7 @@ const config = {
     // The getting-started overview was two links; the sidebar lists them.
     {
       source: '/docs/getting-started',
-      destination: '/docs/getting-started/introduction',
+      destination: DOCS_ENTRY_URL,
       permanent: false,
     },
     // The production tables guide was first published at these URLs.

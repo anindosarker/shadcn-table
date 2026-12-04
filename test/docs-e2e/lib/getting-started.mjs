@@ -9,6 +9,8 @@
  * helpers.mjs), and ends with the theme customizer (themeCustomizer).
  */
 import fs from 'node:fs';
+import { DOCS_ENTRY_URL } from '../../../apps/shadcn-table-docs/lib/docs-entry.mjs';
+import { FIRST_EXAMPLE_URL } from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
 import { BASE_LABELS, BASES } from '../../../tools/registry/bases.mjs';
 import {
   baseSwitch,
@@ -219,6 +221,88 @@ async function sidebarStateFromHome(page, check) {
   } finally {
     await home.evaluate(() => localStorage.removeItem('docs-sidebar-width'));
     await home.close();
+  }
+}
+
+/**
+ * The "Docs" crumb (components/docs-breadcrumb.tsx) links DOCS_ENTRY_URL, the
+ * address the /docs redirect goes to (D3), on a guides page and on an example
+ * page; a click on it from the guides page is a client navigation that ends
+ * on Introduction with the Get Started sidebar and breadcrumb. Runs in its own
+ * tab of the context.
+ */
+async function docsCrumb(page, check) {
+  const origin = new URL(page.url()).origin;
+  const tab = await page.context().newPage();
+  const crumb = tab.locator('.docs-page-bar a', { hasText: /^Docs$/ });
+  try {
+    for (const url of ['/docs/guides/pagination', FIRST_EXAMPLE_URL]) {
+      await tab.goto(origin + url, {
+        waitUntil: 'networkidle',
+        timeout: 90000,
+      });
+      const href = await crumb.first().getAttribute('href');
+      check(
+        `docs crumb: ${url} links ${DOCS_ENTRY_URL}`,
+        href === DOCS_ENTRY_URL,
+        String(href),
+      );
+    }
+    await tab.goto(origin + '/docs/guides/pagination', {
+      waitUntil: 'networkidle',
+      timeout: 90000,
+    });
+    // a full load would clear the marker; it survives a client navigation
+    await tab.evaluate(() => (window.__stClientNav = true));
+    await crumb.first().click();
+    await tab
+      .waitForURL('**' + DOCS_ENTRY_URL, { timeout: 30000 })
+      .catch(() => {});
+    await tab
+      .locator('#nd-sidebar a[data-active="true"]')
+      .first()
+      .waitFor({ timeout: 10000 })
+      .catch(() => {});
+    await tab.waitForTimeout(500);
+    check(
+      'docs crumb: click is a client navigation',
+      await tab.evaluate(() => window.__stClientNav === true),
+    );
+    check(
+      'docs crumb: click ends on Introduction',
+      new URL(tab.url()).pathname === DOCS_ENTRY_URL,
+      tab.url(),
+    );
+    const rows = (
+      await tab.locator('#nd-sidebar a[href^="/docs/"]').allTextContents()
+    ).map((t) => t.trim());
+    check(
+      'docs crumb: sidebar holds the Get Started section',
+      rows.join(',') ===
+        'Introduction,Installation,Usage,AI Agent Setup,Comparison',
+      rows.join(','),
+    );
+    const active = (
+      await tab.locator('#nd-sidebar a[data-active="true"]').allTextContents()
+    ).map((t) => t.trim());
+    check(
+      'docs crumb: Introduction row active',
+      active.join(',') === 'Introduction',
+      active.join(','),
+    );
+    const trail = (
+      (await tab.locator('.docs-page-bar > div').first().innerText()) ?? ''
+    )
+      .split('\n')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    check(
+      'docs crumb: breadcrumb names Introduction',
+      trail[0] === 'Docs' && trail[trail.length - 1] === 'Introduction',
+      trail.join(' > '),
+    );
+  } finally {
+    await tab.close();
   }
 }
 
@@ -1553,6 +1637,7 @@ const checks = {
     await liveDemoFilters(page, w, check);
     await sectionFrame(page, check, 'Get Started', { toggle: true });
     await sidebarStateFromHome(page, check);
+    await docsCrumb(page, check);
   },
   '/docs': async ({ page, check }) => {
     check(
