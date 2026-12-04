@@ -646,6 +646,29 @@ async function themeCustomizer({ page, check }) {
         style.getPropertyValue('--font-sans').trim(),
       ].join(' | ');
     });
+  /**
+   * Waits up to 5000 ms for the style switch to finish: `--primary` moves at
+   * once, the `style-<name>` class only once the new sheet has loaded (D29).
+   */
+  const styleSettled = () =>
+    page
+      .waitForFunction(
+        () => {
+          const linked = document.getElementById('design-system-style');
+          const links = [...document.querySelectorAll('link[data-style]')];
+          return (
+            linked !== null &&
+            links.every((link) => link === linked) &&
+            document.documentElement.classList.contains(
+              `style-${linked.getAttribute('data-style')}`,
+            )
+          );
+        },
+        null,
+        { timeout: 5000 },
+      )
+      .catch(() => {});
+  await styleSettled();
   const lookBefore = await look();
   const looks = [];
   let colored = reset;
@@ -654,6 +677,7 @@ async function themeCustomizer({ page, check }) {
     const from = colored;
     colored = await pressUntil('c', (v) => v !== from);
     if (colored !== reset) primaryMoved = true;
+    await styleSettled();
     looks.push(await look());
   }
   const lookChanged = looks.find((value) => value !== lookBefore);
