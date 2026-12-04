@@ -8,11 +8,12 @@ import { GitHubIcon } from '@/components/dev-home/v2/github-icon';
 import { DiscordIcon } from '@/components/discord-icon';
 import { GITHUB_URL } from '@/components/dev-home/v4/nav';
 import { DISCORD_URL, LIBRARY_VERSION } from '@/lib/layout.shared';
+import { FIRST_EXAMPLE_URL } from '@/lib/examples-entry.mjs';
 import { trackOutboundClicked } from '@/lib/analytics';
 
 const LINKS = [
   { label: 'Get Started', href: '/docs/getting-started/introduction' },
-  { label: 'Examples', href: '/docs/examples' },
+  { label: 'Examples', href: FIRST_EXAMPLE_URL },
   { label: 'Guides', href: '/docs/guides' },
   { label: 'API', href: '/docs/api' },
 ] as const;

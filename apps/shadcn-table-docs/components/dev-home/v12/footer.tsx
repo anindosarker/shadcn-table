@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Dune } from './dune';
 import { GITHUB_URL } from '@/components/dev-home/v4/nav';
 import { DISCORD_URL } from '@/lib/layout.shared';
+import { FIRST_EXAMPLE_URL } from '@/lib/examples-entry.mjs';
 import { useBase } from '@/components/base-selector';
 import { storybookUrl } from '@/components/mdx/storybook-link';
 import type { Base } from '@/lib/install';
@@ -14,7 +15,7 @@ const COLUMNS = [
     head: 'Docs',
     links: [
       { label: 'Get Started', href: '/docs/getting-started/install' },
-      { label: 'Examples', href: '/docs/examples' },
+      { label: 'Examples', href: FIRST_EXAMPLE_URL },
       { label: 'Guides', href: '/docs/guides' },
       { label: 'API', href: '/docs/api' },
     ],
