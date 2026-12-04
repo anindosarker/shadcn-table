@@ -366,6 +366,9 @@ export const GlobalFilterModeSwitch = {
         await body.findByRole('menuitem', { name: new RegExp(label) }),
       );
       await waitFor(() => expect(search).toHaveValue(''));
+      await waitFor(() =>
+        expect(canvas.getByLabelText('Change search mode')).toHaveFocus(),
+      );
     };
     await searchFor('ily');
     await waitFor(() =>
