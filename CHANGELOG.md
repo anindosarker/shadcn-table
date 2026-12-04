@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 01 Docs crumb target
+
+- The "Docs" breadcrumb on every docs page now links the Introduction page itself, so a click shows that page's sidebar and breadcrumb; `/docs` still redirects there (D3).
+
 ## 1.0.2 - 2026-11-27
 
 ### Docs

@@ -6,10 +6,10 @@ import { useTreeContext, useTreePath } from 'fumadocs-ui/contexts/tree';
 import type { BreadcrumbProps } from 'fumadocs-ui/layouts/notebook/page';
 import { ChevronRight } from 'lucide-react';
 import { Fragment, useMemo } from 'react';
-import { docsRoute } from '@/lib/shared';
 import { cn } from '@/lib/cn';
 import { PageSwitcher } from '@/components/page-switcher';
 import { firstPageUrl } from '@/lib/page-tree-utils';
+import { DOCS_ENTRY_URL } from '@/lib/docs-entry.mjs';
 
 /** Passed to the DocsPage breadcrumb slot: the page renders its own in the bar. */
 export function NoBreadcrumb() {
@@ -33,7 +33,8 @@ export function DocsBreadcrumb({
   const { root, full } = useTreeContext();
   const items = useMemo(
     () => [
-      { name: 'Docs', url: docsRoute },
+      // /docs only redirects; link its target itself (D3).
+      { name: 'Docs', url: DOCS_ENTRY_URL },
       // Each section is a root folder, whose crumb fumadocs drops; name it
       // and link its first page (Overview, or Introduction).
       ...getBreadcrumbItemsFromPath(root, path, {
