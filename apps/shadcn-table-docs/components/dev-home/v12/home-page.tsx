@@ -13,6 +13,7 @@ import { Nav } from './nav';
 import { RiseFigure } from './rise-figure';
 import { SignalDemo } from './signal-demo';
 import { ThemeDemo } from './theme-demo';
+import { FIRST_EXAMPLE_URL } from '@/lib/examples-entry.mjs';
 import '@/components/dev-home/v4/v4.css';
 import '@/components/dev-home/v5/v5.css';
 import '@/components/dev-home/v7/v7.css';
@@ -59,7 +60,7 @@ export function HomePage() {
                 Get started
                 <ArrowRightIcon aria-hidden="true" className="size-4" />
               </IntentLink>
-              <IntentLink href="/docs/examples" className="v4-link">
+              <IntentLink href={FIRST_EXAMPLE_URL} className="v4-link">
                 Examples
               </IntentLink>
             </div>

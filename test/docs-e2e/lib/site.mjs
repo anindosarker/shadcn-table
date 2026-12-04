@@ -36,10 +36,14 @@
  *   number of the story's sidebar row (v1.0.x D7). The docs search
  *   (/api/search) finds story pages for a story name and no row of the list
  *   page, and the list page once by its title (v1.0.x D6).
+ * - No link to `/docs/examples` (v1.1.x D1): every sitemap page, the home
+ *   page and a missing address, fetched as served HTML, link the first
+ *   example itself, never the section address that only redirects.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { EXAMPLES_URL } from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
 import { MORE_DIR } from '../../../apps/shadcn-table-docs/lib/story-pages.mjs';
 import { headerVersion } from './getting-started.mjs';
 
@@ -159,6 +163,39 @@ async function mapLimit(items, limit, fn) {
   };
   await Promise.all(Array.from({ length: limit }, worker));
   return out;
+}
+
+/**
+ * v1.1.x D1: no served page links the Examples section address, which has no
+ * page and only redirects; the links name the first example itself. Reads
+ * every sitemap page, the home page and a missing address (the 404 page).
+ */
+async function noExamplesSectionLink(page, check) {
+  const origin = new URL(page.url()).origin;
+  const xml = await (await fetch(`${origin}/sitemap.xml`)).text();
+  const routes = [
+    ...new Set([
+      ...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+        (m) => new URL(m[1]).pathname,
+      ),
+      '/',
+      MISSING[0],
+    ]),
+  ];
+  const links = [`href="${EXAMPLES_URL}"`, `href="${EXAMPLES_URL}/"`];
+  const found = (
+    await mapLimit(routes, HEAD_FETCHES, async (route) => {
+      const html = await (await fetch(origin + route)).text();
+      return links
+        .filter((link) => html.includes(link))
+        .map((link) => `${route} ${link}`);
+    })
+  ).flat();
+  check(
+    `no page links ${EXAMPLES_URL} (${routes.length} pages)`,
+    routes.length > 2 && found.length === 0,
+    named(found),
+  );
 }
 
 /** The first ten of `list` and its count, for a FAIL line. */
@@ -767,6 +804,7 @@ const checks = {
   '/sitemap.xml': async ({ page, check }) => {
     await guideIdsUnique(page, check);
     await siteHead(page, check);
+    await noExamplesSectionLink(page, check);
     const xml = await (
       await fetch(`${new URL(page.url()).origin}/sitemap.xml`)
     ).text();

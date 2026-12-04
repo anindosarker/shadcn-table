@@ -20,7 +20,7 @@ import {
   TerminalIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname } from 'fumadocs-core/framework';
 import { useTreePath } from 'fumadocs-ui/contexts/tree';
 import { Button } from '@/components/ui-radix/button';
 import {

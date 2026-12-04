@@ -3,12 +3,13 @@ import { Logo } from '@/components/logo';
 import { ThemeControls } from '@/components/theme-controls';
 import { DiscordIcon } from '@/components/discord-icon';
 import pkg from '../../../packages/shadcn-table/package.json';
+import { FIRST_EXAMPLE_URL } from './examples-entry.mjs';
 import { gitConfig } from './shared';
 
 /** Section links, rendered by the sidebar section tabs (components/section-tabs.tsx). */
 export const NAV_LINKS = [
   { text: 'Get Started', url: '/docs/getting-started/introduction' },
-  { text: 'Examples', url: '/docs/examples' },
+  { text: 'Examples', url: FIRST_EXAMPLE_URL },
   { text: 'Guides', url: '/docs/guides' },
   { text: 'API', url: '/docs/api' },
 ] as const;

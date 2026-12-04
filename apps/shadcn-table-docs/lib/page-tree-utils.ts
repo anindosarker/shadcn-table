@@ -228,6 +228,63 @@ export function firstPageUrl(
   return undefined;
 }
 
+/**
+ * The pathname the docs chrome reads (v1.1.x D1).
+ * - A pathname that is the url of a page: returned as it is.
+ * - A pathname with no page, inside a section: the url of the first page of
+ *   that section.
+ * - Any other pathname: returned as it is.
+ *
+ * A section is a root folder of the tree; its address is the url of its
+ * index page (a page every other page of the section sits under), else the
+ * path one level above its first page. When two sections fit, the longer
+ * address wins.
+ */
+export function resolveDocsPathname(
+  tree: PageTree.Root,
+  pathname: string,
+): string {
+  const url =
+    pathname.length > 1 && pathname.endsWith('/')
+      ? pathname.slice(0, -1)
+      : pathname;
+  const nodes = [...tree.children, ...(tree.fallback?.children ?? [])];
+  if (nodes.some((node) => containsUrl(node, url))) return pathname;
+  let address = '';
+  let first: string | undefined;
+  for (const node of tree.children) {
+    if (node.type !== 'folder' || !node.root) continue;
+    const entry = firstPageUrl(node);
+    if (!entry) continue;
+    const isIndex = sectionUrls(node).every(
+      (u) => u === entry || u.startsWith(`${entry}/`),
+    );
+    const own =
+      node.index?.url ??
+      (isIndex ? entry : entry.slice(0, entry.lastIndexOf('/')));
+    const inside = url === own || url.startsWith(`${own}/`);
+    if (inside && own.length > address.length) {
+      address = own;
+      first = entry;
+    }
+  }
+  return first ?? pathname;
+}
+
+/** The urls of every page under `folder`, its index included. */
+function sectionUrls(folder: PageTree.Folder): string[] {
+  return [
+    ...(folder.index ? [folder.index.url] : []),
+    ...folder.children.flatMap((child) =>
+      child.type === 'folder'
+        ? sectionUrls(child)
+        : child.type === 'page' && !child.external
+          ? [child.url]
+          : [],
+    ),
+  ];
+}
+
 /** Name of the top-level folder that holds the page at `url`, if any. */
 export function findSectionName(
   root: Pick<PageTree.Root, 'children'>,
