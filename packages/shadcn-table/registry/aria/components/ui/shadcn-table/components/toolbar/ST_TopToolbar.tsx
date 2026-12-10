@@ -16,7 +16,7 @@ import { useSTContext } from '@/components/ui/shadcn-table/context/ST_TableConte
 import { useST_ComposedRef } from '@/components/ui/shadcn-table/hooks/useST_ComposedRef';
 
 const topToolbarVariants = cva(
-  'relative z-1 grid min-h-14 items-start overflow-hidden bg-background flex-wrap-reverse transition-all duration-150 ease-in-out',
+  'relative z-1 grid min-h-14 items-start overflow-hidden flex-wrap-reverse transition-all duration-150 ease-in-out',
 );
 
 export const ST_TopToolbar = <TData extends ST_RowData>() => {

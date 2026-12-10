@@ -336,7 +336,7 @@ export const ST_TableHeadCell = <TData extends ST_RowData>({
               layoutMode?.startsWith('grid') && 'flex-col',
               enableMultiSort && column.getCanSort() && 'select-none',
               stickyHeader && 'sticky top-0 z-2',
-              (stickyHeader || isColumnPinned) && 'bg-background',
+              (stickyHeader || isColumnPinned) && 'bg-card',
               commonCellStyles.className,
               isDragging ? 'opacity-50' : 'opacity-100',
               isDragging && isPreview && 'z-1',

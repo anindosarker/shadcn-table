@@ -138,7 +138,7 @@ const createGhost = (source: HTMLElement) => {
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;
   Object.assign(ghost.style, {
-    background: 'var(--background)',
+    background: 'var(--card)',
     border: '1px solid var(--border)',
     borderRadius: '6px',
     boxShadow: '0 8px 24px rgb(0 0 0 / 0.18)',

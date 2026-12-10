@@ -32,7 +32,7 @@ const detailPanelCellVariants = cva('w-full border-b text-sm px-4', {
     expanded: { true: '', false: 'border-b-0' },
     padded: { true: 'py-4', false: 'py-0' },
     virtual: {
-      true: 'bg-background',
+      true: 'bg-card',
       false: 'transition-all duration-150 ease-in-out',
     },
   },
