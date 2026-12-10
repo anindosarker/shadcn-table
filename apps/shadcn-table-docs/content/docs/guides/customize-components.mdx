@@ -234,7 +234,7 @@ There are hundreds of table, column, header, row, and cell instance APIs that yo
 
 ## Theming
 
-Shadcn Table respects your shadcn/ui theme. If you have already set up shadcn/ui with `shadcn init`, you should already be set. The table reads the CSS variables from your global stylesheet (`--background`, `--foreground`, `--primary`, `--border`, `--muted`, etc.), so changing them changes the table along with the rest of your app. If you have not set that up, you should visit the official [shadcn/ui Theming Docs](https://ui.shadcn.com/docs/theming) to learn how.
+Shadcn Table respects your shadcn/ui theme. If you have already set up shadcn/ui with `shadcn init`, you should already be set. The table reads the CSS variables from your global stylesheet (`--card`, `--foreground`, `--primary`, `--border`, `--muted`, etc.), so changing them changes the table along with the rest of your app. If you have not set that up, you should visit the official [shadcn/ui Theming Docs](https://ui.shadcn.com/docs/theming) to learn how.
 
 ```css
 /* app/globals.css: have you set up your theme variables globally in your app root? */
@@ -256,11 +256,13 @@ Because the theme is CSS variables, you can change it just for the `<ShadcnTable
 ```jsx
 //in one of your normal components
 return (
-  <div className="[--primary:var(--secondary)] [--background:rgb(254,255,244)] dark:[--background:#000]">
+  <div className="[--primary:var(--secondary)] [--card:rgb(254,255,244)] dark:[--card:#000]">
     <ShadcnTable table={table} />
   </div>
 );
 ```
+
+The color of the table is `--card`. A wrapper that sets `--background` no longer changes the color of the table; set `--card` on it.
 
 ### Custom Theme Example
 
@@ -270,14 +272,14 @@ return (
 
 The colors Shadcn Table uses internally come from the shadcn/ui theme variables, so there is no separate theme object to pass in. Here is where the default values come from, if you want to override them:
 
-- the table and toolbars use `--background` and `--foreground`; the header labels use `--muted-foreground`, and grid lines use `--border`
+- the frame and every part inside it (the header, the rows, the footer and the bottom toolbar) use `--card`, and the text uses `--foreground`; the top toolbar has no background of its own, so it shows the page, or the card the table is in; the header labels use `--muted-foreground`, and grid lines use `--border`
 - the row tints come from four table variables declared on the table root, each mixed from your theme: `--st-stripe` (alternating rows), `--st-hover` (the hovered row), `--st-selected` (selected rows) and `--st-edge-shadow` (the shadow of pinned columns). See the [Tint Tokens Guide](/docs/guides/tint-tokens) for their defaults and how to override them
 - dragging outlines and the drop highlight use `--primary`
 - filter match highlighting uses `--destructive` at 20% opacity (30% in dark mode), on the element with `data-slot="st-match-highlight"`
 
 ## Customize Table Layout Styling
 
-The table renders as a layout element (`<ST_TableLayout />`) holding the top toolbar and, below it, a bordered frame (`data-slot="st-table-frame"`, `rounded-md border bg-background shadow`) that wraps the scrolling table and the bottom toolbar. You can customize both the props and the styles of the layout element by passing in a `stTableLayoutProps` table option. To restyle the frame, target it from there with a Tailwind arbitrary variant.
+The table renders as a layout element (`<ST_TableLayout />`) holding the top toolbar and, below it, a bordered frame (`data-slot="st-table-frame"`, `rounded-md border bg-card shadow`) that wraps the scrolling table and the bottom toolbar. You can customize both the props and the styles of the layout element by passing in a `stTableLayoutProps` table option. To restyle the frame, target it from there with a Tailwind arbitrary variant.
 
 ```jsx
 const table = useShadcnTable({
