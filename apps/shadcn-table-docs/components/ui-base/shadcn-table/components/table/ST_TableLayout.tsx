@@ -18,7 +18,7 @@ import { useST_FullScreenContainer } from '@/components/ui-base/shadcn-table/hoo
 export type ST_TableLayoutProps = DivProps;
 
 // The root declares the four tint tokens the cells read, light then dark;
-// every token is an opaque mix with the background, so pinned cells stay
+// every token is an opaque mix with the card color, so pinned cells stay
 // opaque. Without relative colour syntax the edge shadow falls back to the
 // border colour.
 const tableLayoutClassName =
