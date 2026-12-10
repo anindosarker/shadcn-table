@@ -87,8 +87,8 @@ const Example = () => {
     //let's use the same dark/light mode as the global theme (the `dark:` variants below follow it)
     '[--primary:var(--secondary)] [--primary-foreground:var(--secondary-foreground)]', //swap in the secondary color as the primary for the table
     '[--info:rgb(255,122,0)]', //add in a custom color for the toolbar alert background stuff
-    '[--background:rgb(254,255,244)]', //random light yellow color for the background in light mode
-    'dark:[--background:#000]', //pure black table in dark mode for fun
+    '[--card:rgb(254,255,244)]', //random light yellow color for the table in light mode
+    'dark:[--card:#000]', //pure black table in dark mode for fun
     '[&_button]:normal-case [&_button]:text-[1.2rem]', //customize typography styles for all buttons in table by default
   ].join(' ');
 

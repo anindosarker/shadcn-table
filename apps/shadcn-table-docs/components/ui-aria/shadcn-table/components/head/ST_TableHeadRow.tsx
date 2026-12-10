@@ -19,7 +19,7 @@ export interface ST_TableHeadRowProps<TData extends ST_RowData>
   headerGroup: ST_HeaderGroup<TData>;
 }
 
-const tableHeadRowVariants = cva('top-0 bg-background', {
+const tableHeadRowVariants = cva('top-0 bg-card', {
   variants: {
     layout: { grid: 'flex', semantic: '' },
     sticky: { true: 'sticky', false: 'relative' },

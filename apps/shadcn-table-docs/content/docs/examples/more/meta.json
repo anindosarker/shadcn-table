@@ -655,6 +655,7 @@
     "styling-default-look--overflow-tooltip",
     "styling-default-look--pending-view",
     "styling-default-look--sticky-heights",
+    "styling-default-look--card-surface",
     "---Styling/Render Counts---",
     "styling-render-counts--root-skips-state-renders",
     "styling-render-counts--hook-selector-skips-state-renders",

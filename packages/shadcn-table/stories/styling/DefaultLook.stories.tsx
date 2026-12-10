@@ -1,3 +1,4 @@
+import { type CSSProperties } from 'react';
 import { type Meta, type StoryContext } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
@@ -587,5 +588,81 @@ StickyHeights.play = async ({ canvasElement }: StoryContext) => {
   expect(maxHeight('virtual')).toBeCloseTo(
     Math.max(350, window.innerHeight - toolbars),
     0,
+  );
+};
+
+// A card color that no theme of the stories uses, so the frame cannot match
+// it by chance.
+const cardSurfaceTheme = { '--card': 'rgb(232, 244, 234)' } as CSSProperties;
+
+// The table on a card color that differs from the page color (D5), with a
+// footer row and the bottom toolbar.
+export const CardSurface = () => (
+  <div style={cardSurfaceTheme}>
+    <DefaultLookTable
+      columns={columns.map((column) =>
+        column.header === 'Name'
+          ? { ...column, Footer: () => 'Total' }
+          : column,
+      )}
+      data={fewRows}
+      initialState={{
+        columnPinning: { end: ['st-row-actions'], start: [] },
+        viewSettings: {
+          gridLines: 'rows',
+          pins: ['columns', 'density'],
+          rowNumbers: false,
+          stickyHeader: false,
+          striped: false,
+          wrapText: false,
+        },
+      }}
+      stBottomToolbarProps={{ id: 'card-surface-bottom' }}
+      stTopToolbarProps={{ id: 'card-surface-top' }}
+    />
+  </div>
+);
+
+CardSurface.play = async ({ canvasElement }: StoryContext) => {
+  await waitFor(() => expect(bodyRows(canvasElement)).toHaveLength(3));
+  const root = canvasElement.querySelector<HTMLElement>(
+    '[data-slot="st-table-layout"]',
+  )!;
+  // A probe inside the root paints a color the way the table reads it.
+  const paint = (background: string) => {
+    const probe = document.createElement('div');
+    probe.style.background = background;
+    root.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  };
+  const card = paint('var(--card)');
+  expect(card).not.toBe(paint('var(--background)'));
+
+  const surfaces = [
+    root.querySelector('[data-slot="st-table-frame"]'),
+    root.querySelector('thead tr'),
+    bodyRows(root)[0],
+    root.querySelector('tfoot tr'),
+    root.querySelector('#card-surface-bottom'),
+  ];
+  for (const surface of surfaces) {
+    expect(surface).not.toBeNull();
+    expect(getComputedStyle(surface!).backgroundColor).toBe(card);
+  }
+
+  // The top toolbar shows what is below it.
+  const top = root.querySelector('#card-surface-top')!;
+  expect(getComputedStyle(top).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+  // The stripe tint is mixed from the card color.
+  const share = root.closest('.dark') ? 25 : 70;
+  const stripe = paint('var(--st-stripe)');
+  expect(stripe).toBe(
+    paint(`color-mix(in srgb, var(--muted) ${share}%, var(--card))`),
+  );
+  expect(stripe).not.toBe(
+    paint(`color-mix(in srgb, var(--muted) ${share}%, var(--background))`),
   );
 };

@@ -18,7 +18,7 @@ export interface ST_TableFooterRowProps<TData extends ST_RowData>
   footerGroup: ST_HeaderGroup<TData>;
 }
 
-const tableFooterRowVariants = cva('relative w-full bg-background', {
+const tableFooterRowVariants = cva('relative w-full bg-card', {
   variants: {
     layout: { grid: 'flex', semantic: '' },
   },

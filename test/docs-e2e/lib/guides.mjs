@@ -773,7 +773,7 @@ const checks = {
     const theme = await example(page, 'mui-theme', check);
     check(
       'mui-theme: themed wrapper',
-      (await count(theme, '[class*="--background"]')) > 0,
+      (await count(theme, '[class*="--card"]')) > 0,
     );
     const styles = await example(page, 'customize-table-styles', check);
     check(

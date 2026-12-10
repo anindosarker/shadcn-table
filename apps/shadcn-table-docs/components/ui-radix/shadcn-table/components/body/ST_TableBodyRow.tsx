@@ -40,8 +40,8 @@ const tableBodyRowVariants = cva('group/row box-border w-full', {
     hover: { false: '', true: 'hover:bg-(--st-hover)' },
     layout: { grid: 'flex', semantic: '' },
     tint: {
-      none: 'bg-background',
-      pinned: 'bg-[color-mix(in_srgb,var(--primary)_10%,var(--background))]',
+      none: 'bg-card',
+      pinned: 'bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]',
       selected: 'bg-(--st-selected)',
       stripe: 'bg-(--st-stripe)',
     },
