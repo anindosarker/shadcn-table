@@ -510,6 +510,7 @@
     "features-toolbar--internal-buttons-animate-in",
     "features-toolbar--custom-actions-render",
     "features-toolbar--custom-actions-follow-selection",
+    "features-toolbar--banner-row",
     "---Features/View Settings---",
     "features-view-settings--view-settings-default",
     "features-view-settings--view-settings-seeded",
