@@ -7,6 +7,23 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## 1.1.0 - 2026-12-11
+
+### Changed
+
+#### Spec 04 Table card color
+
+- The table uses the card color (`--card`, `bg-card`) in place of the page color: the frame, the header, the rows, the pinned cells, the footer, the detail panels, the bottom toolbar, the scroll buttons, the loading overlay and the touch drag ghost; the stripe, hover, selected and edge shadow tints, the pinned row tint and the locked header overlay are mixed from `--card` (D5, three bases).
+- The top toolbar has no background of its own: it shows the page, or the card the table is in. In full screen the area around the frame keeps the page color (D5).
+- Nothing changes in light mode of the default shadcn themes, where the card and the page have one color; in dark mode the table is a little lighter than the page, the same as the cards beside it (D5).
+- A wrapper that set `--background` to give the table another color now sets `--card`; `--background` no longer changes the table (D5).
+
+#### Spec 05 Toolbar banner row
+
+- The banner of the top toolbar (grouping chips, the count of selected rows, a custom message) is a row of its own above the buttons at every width of the window; on a window wider than 720 px it no longer shares the row with the buttons, which were drawn over its text (D7, three bases).
+- The text of the banner starts at its left edge in each place the banner can be: the top toolbar, the bottom toolbar and over the table head (D7).
+- Grouping, or the first selected row, opens the banner row and moves the table down by its height; with nothing to show the row closes and the toolbar is the row of the buttons alone (D7).
+
 ## 1.0.3 - 2026-12-04
 
 ### Docs

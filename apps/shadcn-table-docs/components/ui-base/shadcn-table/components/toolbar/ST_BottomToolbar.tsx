@@ -18,7 +18,7 @@ export type ST_BottomToolbarProps = DivProps;
 // The frame holds the toolbar in full screen too; its top edge is the same
 // hairline as the lines between rows.
 const bottomToolbarVariants = cva(
-  'relative z-1 grid min-h-12 items-start overflow-hidden border-t bg-background flex-wrap-reverse transition-all duration-150 ease-in-out',
+  'relative z-1 grid min-h-12 items-start overflow-hidden border-t bg-card flex-wrap-reverse transition-all duration-150 ease-in-out',
 );
 
 export const ST_BottomToolbar = <TData extends ST_RowData>({

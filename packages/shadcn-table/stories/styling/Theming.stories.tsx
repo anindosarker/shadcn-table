@@ -47,7 +47,7 @@ export const DefaultTheme = () => (
 
 export const CustomLightTheme = () => {
   const theme = {
-    '--background': '#ffffef',
+    '--card': '#ffffef',
     '--primary': '#ff9800',
     '--secondary': '#00bcd4',
   } as CSSProperties;
@@ -70,8 +70,8 @@ export const CustomDarkTheme = () => {
   );
 };
 
-// The wrapper's CSS variables theme the table: rows take the custom
-// background colour.
+// The wrapper's CSS variables theme the table: rows take the custom card
+// colour.
 CustomLightTheme.play = async ({ canvasElement }: StoryContext) => {
   await within(canvasElement).findAllByText(data[0]!.firstName);
   expect(

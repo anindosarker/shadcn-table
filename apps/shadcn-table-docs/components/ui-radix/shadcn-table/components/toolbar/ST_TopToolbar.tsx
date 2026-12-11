@@ -7,7 +7,6 @@ import { ST_TablePagination } from '@/components/ui-radix/shadcn-table/component
 import { ST_ToolbarAlertBanner } from '@/components/ui-radix/shadcn-table/components/toolbar/ST_ToolbarAlertBanner';
 import { ST_ToolbarDropZone } from '@/components/ui-radix/shadcn-table/components/toolbar/ST_ToolbarDropZone';
 import { ST_ToolbarInternalButtons } from '@/components/ui-radix/shadcn-table/components/toolbar/ST_ToolbarInternalButtons';
-import { useST_MediaQuery } from '@/components/ui-radix/shadcn-table/hooks/useST_MediaQuery';
 import { ST_GlobalFilterTextField } from '@/components/ui-radix/shadcn-table/components/inputs/ST_GlobalFilterTextField';
 import { Separator } from '@/components/ui-radix/separator';
 import { ST_FilterChips } from '@/components/ui-radix/shadcn-table/components/toolbar/ST_FilterChips';
@@ -16,7 +15,7 @@ import { useSTContext } from '@/components/ui-radix/shadcn-table/context/ST_Tabl
 import { useST_ComposedRef } from '@/components/ui-radix/shadcn-table/hooks/useST_ComposedRef';
 
 const topToolbarVariants = cva(
-  'relative z-1 grid min-h-14 items-start overflow-hidden bg-background flex-wrap-reverse transition-all duration-150 ease-in-out',
+  'relative z-1 grid items-start overflow-hidden flex-wrap-reverse transition-all duration-150 ease-in-out',
 );
 
 export const ST_TopToolbar = <TData extends ST_RowData>() => {
@@ -41,16 +40,9 @@ export const ST_TopToolbar = <TData extends ST_RowData>() => {
     refs: { topToolbarRef },
   } = table;
 
-  const isMobile = useST_MediaQuery('(max-width:720px)');
-  const isTablet = useST_MediaQuery('(max-width:1024px)');
-
   const toolbarProps = parseFromValuesOrFunc(stTopToolbarProps, { table });
 
   const attachRef = useST_ComposedRef(topToolbarRef, toolbarProps?.ref);
-
-  const globalFilterProps = {
-    className: !isTablet ? 'z-2' : undefined,
-  };
 
   // Created outside the state subscription, so a full screen or global filter
   // change does not re-render them.
@@ -66,7 +58,7 @@ export const ST_TopToolbar = <TData extends ST_RowData>() => {
     <>
       <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-1.5 py-1">
         {enableGlobalFilter && positionGlobalFilter === 'left' && (
-          <ST_GlobalFilterTextField {...globalFilterProps} />
+          <ST_GlobalFilterTextField />
         )}
         {hasSortChip && <ST_SortPopover table={table} variant="chip" />}
         {showSeparator && (
@@ -91,15 +83,13 @@ export const ST_TopToolbar = <TData extends ST_RowData>() => {
       {enableToolbarInternalActions ? (
         <div className="flex shrink-0 flex-wrap-reverse items-center justify-end gap-2">
           {enableGlobalFilter && positionGlobalFilter === 'right' && (
-            <ST_GlobalFilterTextField {...globalFilterProps} />
+            <ST_GlobalFilterTextField />
           )}
           <ST_ToolbarInternalButtons />
         </div>
       ) : (
         enableGlobalFilter &&
-        positionGlobalFilter === 'right' && (
-          <ST_GlobalFilterTextField {...globalFilterProps} />
-        )
+        positionGlobalFilter === 'right' && <ST_GlobalFilterTextField />
       )}
     </>
   );
@@ -116,17 +106,10 @@ export const ST_TopToolbar = <TData extends ST_RowData>() => {
           state.filterChips.columnIds.length > 0 ||
           state.columnFilters.length > 0,
         hasSorts: state.sorting.length > 0,
-        showGlobalFilter: state.showGlobalFilter,
       })}
     >
-      {({ hasFilterChips, hasSorts, showGlobalFilter }) => {
+      {({ hasFilterChips, hasSorts }) => {
         const showSortChip = hasSortChip && hasSorts;
-        const hasChipRow = showSortChip || (hasChips && hasFilterChips);
-        const stackAlertBanner =
-          isMobile ||
-          !!renderTopToolbarCustomActions ||
-          hasChipRow ||
-          (showGlobalFilter && isTablet);
 
         return (
           <div
@@ -135,15 +118,10 @@ export const ST_TopToolbar = <TData extends ST_RowData>() => {
             className={cn(topToolbarVariants(), toolbarProps?.className)}
           >
             {positionToolbarAlertBanner === 'top' && (
-              <ST_ToolbarAlertBanner stackAlertBanner={stackAlertBanner} />
+              <ST_ToolbarAlertBanner stackAlertBanner />
             )}
             {dropZone}
-            <div
-              className={cn(
-                'box-border flex w-full items-start justify-between gap-2 p-2 inset-e-0 top-0',
-                stackAlertBanner ? 'relative' : 'absolute',
-              )}
-            >
+            <div className="relative box-border flex min-h-14 w-full items-start justify-between gap-2 p-2">
               {renderActions(showSortChip && hasChips && hasFilterChips)}
             </div>
             {pagination}

@@ -18,16 +18,16 @@ import { useST_FullScreenContainer } from '@/components/ui-radix/shadcn-table/ho
 export type ST_TableLayoutProps = DivProps;
 
 // The root declares the four tint tokens the cells read, light then dark;
-// every token is an opaque mix with the background, so pinned cells stay
+// every token is an opaque mix with the card color, so pinned cells stay
 // opaque. Without relative colour syntax the edge shadow falls back to the
 // border colour.
 const tableLayoutClassName =
-  'group/st relative flex flex-col gap-2 [--st-stripe:color-mix(in_srgb,var(--muted)_70%,var(--background))] dark:[--st-stripe:color-mix(in_srgb,var(--muted)_25%,var(--background))] [--st-hover:color-mix(in_srgb,var(--border)_50%,var(--background))] dark:[--st-hover:color-mix(in_srgb,var(--muted)_55%,var(--background))] [--st-selected:color-mix(in_srgb,var(--primary)_20%,var(--background))] [--st-edge-shadow:oklch(from_var(--background)_calc(l-0.08)_c_h)] supports-[not(color:oklch(from_red_l_c_h))]:[--st-edge-shadow:var(--border)]';
+  'group/st relative flex flex-col gap-2 [--st-stripe:color-mix(in_srgb,var(--muted)_70%,var(--card))] dark:[--st-stripe:color-mix(in_srgb,var(--muted)_25%,var(--card))] [--st-hover:color-mix(in_srgb,var(--border)_50%,var(--card))] dark:[--st-hover:color-mix(in_srgb,var(--muted)_55%,var(--card))] [--st-selected:color-mix(in_srgb,var(--primary)_20%,var(--card))] [--st-edge-shadow:oklch(from_var(--card)_calc(l-0.08)_c_h)] supports-[not(color:oklch(from_red_l_c_h))]:[--st-edge-shadow:var(--border)]';
 
 // The bordered frame holds the scroll box and the bottom toolbar, with no
 // inner padding.
 const tableFrameClassName =
-  'relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-background shadow';
+  'relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-card shadow';
 
 const ST_TableLayoutContainer = ({
   children,

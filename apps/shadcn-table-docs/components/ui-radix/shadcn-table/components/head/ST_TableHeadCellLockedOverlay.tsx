@@ -35,7 +35,7 @@ export const ST_TableHeadCellLockedOverlay = <TData extends ST_RowData>({
       aria-hidden
       {...rest}
       className={cn(
-        'pointer-events-none absolute inset-0 flex items-center justify-center gap-1 bg-[color-mix(in_srgb,var(--muted)_60%,var(--background))] bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--muted-foreground)_12%,transparent)_0_6px,transparent_6px_12px)] text-xs font-normal text-muted-foreground transition-opacity duration-150',
+        'pointer-events-none absolute inset-0 flex items-center justify-center gap-1 bg-[color-mix(in_srgb,var(--muted)_60%,var(--card))] bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--muted-foreground)_12%,transparent)_0_6px,transparent_6px_12px)] text-xs font-normal text-muted-foreground transition-opacity duration-150',
         dragActive ? 'opacity-100' : 'opacity-0',
         className,
       )}

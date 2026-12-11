@@ -200,7 +200,6 @@ export const ST_ToolbarAlertBanner = <TData extends ST_RowData>({
                 )}
               >
                 <div
-                  className="col-start-2"
                   style={{
                     maxWidth: `calc(${
                       tableLayoutRef.current?.clientWidth ?? 360
