@@ -18,6 +18,12 @@ publishes the section as the GitHub release notes.
 - Nothing changes in light mode of the default shadcn themes, where the card and the page have one color; in dark mode the table is a little lighter than the page, the same as the cards beside it (D5).
 - A wrapper that set `--background` to give the table another color now sets `--card`; `--background` no longer changes the table (D5).
 
+#### Spec 05 Toolbar banner row
+
+- The banner of the top toolbar (grouping chips, the count of selected rows, a custom message) is a row of its own above the buttons at every width of the window; on a window wider than 720 px it no longer shares the row with the buttons, which were drawn over its text (D7, three bases).
+- The text of the banner starts at its left edge in each place the banner can be: the top toolbar, the bottom toolbar and over the table head (D7).
+- Grouping, or the first selected row, opens the banner row and moves the table down by its height; with nothing to show the row closes and the toolbar is the row of the buttons alone (D7).
+
 ## 1.0.3 - 2026-12-04
 
 ### Docs

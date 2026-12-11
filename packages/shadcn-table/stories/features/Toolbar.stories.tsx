@@ -595,6 +595,130 @@ export const CustomActionsFollowSelection = {
   },
 };
 
+/** The top toolbar and its row of buttons, found from the full screen toggle. */
+const topToolbarParts = async (canvasElement: HTMLElement) => {
+  const fullScreen = await within(canvasElement).findByRole('button', {
+    name: /full screen/i,
+  });
+  let row = internalButtonsGroup(fullScreen).parentElement;
+  while (row && !row.classList.contains('justify-between')) {
+    row = row.parentElement;
+  }
+  if (!row?.parentElement) throw new Error('top toolbar row not found');
+  return { row, toolbar: row.parentElement };
+};
+
+/** Waits until no animation runs in the element and its height holds. */
+const settled = (element: HTMLElement) =>
+  waitFor(
+    async () => {
+      const running = () =>
+        element
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === 'running');
+      expect(running()).toHaveLength(0);
+      const height = element.getBoundingClientRect().height;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(running()).toHaveLength(0);
+      expect(element.getBoundingClientRect().height).toBe(height);
+    },
+    { timeout: 3000 },
+  );
+
+/** The banner of the top toolbar and the toolbar child that holds it. */
+const topBanner = (toolbar: HTMLElement) => {
+  const alert = toolbar.querySelector<HTMLElement>('[data-slot="alert"]');
+  if (!alert) return null;
+  let bannerRow: HTMLElement = alert;
+  while (bannerRow.parentElement && bannerRow.parentElement !== toolbar) {
+    bannerRow = bannerRow.parentElement;
+  }
+  return { alert, bannerRow };
+};
+
+/**
+ * On a window wider than 720 px the banner of the top toolbar is a row of its
+ * own above the buttons, its content starts at its left edge, and the row
+ * closes when the banner has nothing to show; the first selected row opens it
+ * and moves the table down (D7).
+ */
+export const BannerRow = {
+  render: () => (
+    <ShadcnTable
+      columns={columns}
+      data={data}
+      enableGrouping
+      enableRowSelection
+      initialState={{ grouping: ['lastName'] }}
+    />
+  ),
+  play: async ({ canvasElement }: StoryContext) => {
+    expect(window.innerWidth).toBeGreaterThan(720);
+    const { row, toolbar } = await topToolbarParts(canvasElement);
+    await within(toolbar).findByText(/grouped by/i);
+    await settled(toolbar);
+
+    // Grouped by one column: the banner ends above the row of the buttons.
+    const grouped = topBanner(toolbar)!;
+    expect(grouped.alert.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      row.getBoundingClientRect().top,
+    );
+
+    // The content starts at the left padding edge of the banner.
+    const content = grouped.alert.firstElementChild as HTMLElement;
+    const alertStyle = getComputedStyle(grouped.alert);
+    const paddingEdge =
+      grouped.alert.getBoundingClientRect().left +
+      parseFloat(alertStyle.borderLeftWidth) +
+      parseFloat(alertStyle.paddingLeft);
+    expect(
+      Math.abs(content.getBoundingClientRect().left - paddingEdge),
+      'content left',
+    ).toBeLessThanOrEqual(1);
+
+    // The grouping removed: the banner row closes.
+    await userEvent.click(
+      within(grouped.alert).getByRole('button', { name: /last name/i }),
+    );
+    await waitFor(() =>
+      expect(within(toolbar).queryByText(/grouped by/i)).toBeNull(),
+    );
+    await settled(toolbar);
+    const closed = topBanner(toolbar);
+    if (closed) {
+      expect(closed.bannerRow.getBoundingClientRect().height).toBe(0);
+    }
+    expect(
+      Math.abs(
+        row.getBoundingClientRect().top - toolbar.getBoundingClientRect().top,
+      ),
+      'row at toolbar top',
+    ).toBeLessThanOrEqual(1);
+    const table = canvasElement.querySelector('table')!;
+    const tableTop = table.getBoundingClientRect().top;
+
+    // One row selected: the banner row opens with the count, above the
+    // buttons, and the table moves down by its height.
+    await userEvent.click(
+      within(canvasElement).getAllByRole('checkbox', {
+        name: 'Toggle select row',
+      })[0]!,
+    );
+    await within(toolbar).findByText(`1 of ${data.length} row(s) selected`);
+    await settled(toolbar);
+    const selected = topBanner(toolbar)!;
+    expect(selected.alert.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      row.getBoundingClientRect().top,
+    );
+    const bannerHeight = selected.bannerRow.getBoundingClientRect().height;
+    expect(bannerHeight).toBeGreaterThan(0);
+    expect(
+      Math.abs(table.getBoundingClientRect().top - tableTop - bannerHeight),
+      'table moved by banner height',
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
 /**
  * With `positionToolbarAlertBanner="bottom"` the selection banner appears
  * below the table once a row is selected.
