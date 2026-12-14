@@ -3,7 +3,7 @@ import { siteUrl } from '@/lib/shared';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/ingest/', '/r/'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/r/'] },
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

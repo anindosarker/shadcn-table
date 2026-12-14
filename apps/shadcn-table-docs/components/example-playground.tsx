@@ -19,7 +19,6 @@ import {
   SparklesIcon,
   TerminalIcon,
 } from 'lucide-react';
-import Link from 'next/link';
 import { usePathname } from 'fumadocs-core/framework';
 import { useTreePath } from 'fumadocs-ui/contexts/tree';
 import { Button } from '@/components/ui-radix/button';
@@ -38,6 +37,7 @@ import {
 import { BaseSwitch, useBase } from '@/components/base-selector';
 import { CodeExplorer, type ExplorerFile } from '@/components/code-explorer';
 import { ExampleSwitcher } from '@/components/example-switcher';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { useGuideExamples } from '@/components/guide-example-switch';
 import { GitHubIcon } from '@/components/github-icon';
 import { cn } from '@/lib/cn';
@@ -295,22 +295,22 @@ export const ExamplePlayground = ({
           }
         />
         <Button asChild variant="ghost" size="icon-sm">
-          <Link href={guidePage.url} aria-label="Open example page">
+          <IntentLink href={guidePage.url} aria-label="Open example page">
             <ArrowUpRightIcon />
-          </Link>
+          </IntentLink>
         </Button>
       </div>
     );
   } else if (guidePage) {
     switcher = (
       <div className="flex min-w-0 flex-1 items-center">
-        <Link
+        <IntentLink
           href={guidePage.url}
           className="inline-flex min-w-0 items-center gap-1 text-sm font-medium text-fd-foreground underline-offset-4 hover:underline"
         >
           <span className="truncate">{guidePage.name}</span>
           <ArrowUpRightIcon className="size-3.5 shrink-0" />
-        </Link>
+        </IntentLink>
       </div>
     );
   }

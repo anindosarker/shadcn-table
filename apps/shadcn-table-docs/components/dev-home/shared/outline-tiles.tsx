@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import type { LiveExampleKey } from './live-table';
 
 /*
@@ -927,9 +927,9 @@ export function OutlineTile({
     );
   }
   return (
-    <Link href={href ?? f.docsHref} {...shared}>
+    <IntentLink href={href ?? f.docsHref} {...shared}>
       {content}
-    </Link>
+    </IntentLink>
   );
 }
 

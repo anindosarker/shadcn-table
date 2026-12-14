@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentProps } from 'react';
-import Link from 'next/link';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { SidebarIcon } from 'lucide-react';
 import { useNotebookLayout } from 'fumadocs-ui/layouts/notebook';
 import { BaseSwitch } from '@/components/base-selector';
@@ -33,12 +33,12 @@ export function SiteNav(props: ComponentProps<'header'>) {
       <div className="site-nav-row">
         {/* the wordmark; the sidebar collapse button leads the tab row */}
         <div className="flex min-w-0 items-center gap-2 [grid-area:brand]">
-          <Link href="/" className="site-nav-brand">
+          <IntentLink href="/" className="site-nav-brand">
             <span aria-hidden="true" className="site-nav-slash">
               {'//'}
             </span>
             <span>shadcn-table</span>
-          </Link>
+          </IntentLink>
           <a
             href={`${GITHUB_URL}/releases`}
             className="shrink-0 font-mono text-xs text-fd-muted-foreground transition-colors hover:text-(--docs-accent)"
