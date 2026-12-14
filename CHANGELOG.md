@@ -16,6 +16,11 @@ publishes the section as the GitHub release notes.
 - On the docs site and the home page a link loads its page when the reader points at it, touches it or focuses it, and no longer when it is visible; one view of a docs page loaded 20 files of linked pages before (D11).
 - A click on a link still opens its page with no full page load; no link changes its address, its text or its look (D11).
 
+#### Spec 08 Analytics proxy
+
+- The docs site sends its analytics to PostHog through the PostHog managed reverse proxy on the subdomain `e.shadcn-table.com`, and no longer through `/ingest` rewrites on the site (D12).
+- The `/ingest` rewrites, the redirect exception for `/ingest` and the `/ingest/` line of `robots.txt` are gone; an address with a slash at its end still redirects to the address without it (D12).
+
 ## 1.1.0 - 2026-12-11
 
 ### Changed
