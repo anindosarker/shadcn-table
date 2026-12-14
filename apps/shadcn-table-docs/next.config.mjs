@@ -63,24 +63,6 @@ const config = {
         source: '/r/:style(aria-.*)/:name.json',
         destination: '/r/aria/:name.json',
       },
-      // PostHog ingest reverse proxy (lib/posthog-options.ts sets api_host
-      // '/ingest'): the events leave from this origin, so ad blockers that
-      // drop posthog.com requests do not drop them. The static files and the
-      // config files go to the assets host, everything else to the ingest
-      // host; the catch-all comes last because rewrites match in order.
-      // External rewrites run on the edge, no function invocations.
-      {
-        source: '/ingest/static/:path*',
-        destination: 'https://us-assets.i.posthog.com/static/:path*',
-      },
-      {
-        source: '/ingest/array/:path*',
-        destination: 'https://us-assets.i.posthog.com/array/:path*',
-      },
-      {
-        source: '/ingest/:path*',
-        destination: 'https://us.i.posthog.com/:path*',
-      },
     ],
   }),
   // Security response headers on every path, the root included (D57). No
@@ -100,18 +82,8 @@ const config = {
       ],
     },
   ],
-  // PostHog paths end with a slash (/ingest/e/, /ingest/batch/); without
-  // this Next would redirect them to the slash-less form.
-  skipTrailingSlashRedirect: true,
   // MRT's docs index is a table of contents page; the sidebar already is one.
   redirects: async () => [
-    // skipTrailingSlashRedirect turns Next's own slash redirect off for every
-    // path; this puts it back for all but the PostHog proxy (D53).
-    {
-      source: '/:path((?!ingest).*)/',
-      destination: '/:path',
-      permanent: true,
-    },
     {
       source: '/docs',
       destination: DOCS_ENTRY_URL,
