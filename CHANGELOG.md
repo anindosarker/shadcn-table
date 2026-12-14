@@ -7,6 +7,15 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 07 Docs links on intent
+
+- On the docs site and the home page a link loads its page when the reader points at it, touches it or focuses it, and no longer when it is visible; one view of a docs page loaded 20 files of linked pages before (D11).
+- A click on a link still opens its page with no full page load; no link changes its address, its text or its look (D11).
+
 ## 1.1.0 - 2026-12-11
 
 ### Changed
