@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 
 /**
- * A Link for the top of the homepage that prefetches on intent (pointer,
- * touch or focus) instead of on entering the viewport: the nav and hero
- * links would otherwise pull the docs route's chunks while the homepage
- * loads. Link's own `prefetch={false}` turns hover prefetch off too.
+ * The link of every internal page of the site, the docs layout's fumadocs
+ * links included (components/docs-tree-layout.tsx): it loads its page on
+ * intent (pointer, touch or focus) instead of on entering the viewport, so
+ * a view loads no page the reader may never open (v1.1.x D11). Link's own
+ * `prefetch={false}` turns hover prefetch off too and wins over a `prefetch`
+ * the caller passes.
  */
 export function IntentLink({
   href,
@@ -16,7 +18,7 @@ export function IntentLink({
   onTouchStart,
   onFocus,
   ...props
-}: Omit<ComponentProps<typeof Link>, 'href' | 'prefetch'> & {
+}: Omit<ComponentProps<typeof Link>, 'href'> & {
   href: string;
 }) {
   const router = useRouter();

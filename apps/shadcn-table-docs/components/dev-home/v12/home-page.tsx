@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react';
 import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { AutoplayTileGrid } from '@/components/dev-home/shared/autoplay-tile-grid';
@@ -125,9 +124,9 @@ export function HomePage() {
                   Sorting, filtering, grouping, editing, virtualization, and
                   more. All built in, fully customizable, and ready to use.
                 </p>
-                <Link href="/docs/guides" className="v4-link self-start">
+                <IntentLink href="/docs/guides" className="v4-link self-start">
                   All feature guides
-                </Link>
+                </IntentLink>
               </div>
             </div>
             <AutoplayTileGrid size="md" />
@@ -148,13 +147,13 @@ export function HomePage() {
                   Add the components, define your columns, and render your
                   table. That&apos;s all it takes to get started.
                 </p>
-                <Link
+                <IntentLink
                   href="/docs/getting-started/usage"
                   className="v4-link inline-flex items-center gap-1 self-start"
                 >
                   View usage guide
                   <ArrowUpRightIcon aria-hidden="true" className="size-4" />
-                </Link>
+                </IntentLink>
               </div>
             </div>
             <div className="v12-bleed">

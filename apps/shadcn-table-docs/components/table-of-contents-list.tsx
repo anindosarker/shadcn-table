@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { source } from '@/lib/source';
 import { isPreviewPage } from '@/lib/examples-entry.mjs';
 import { containsUrl, separatorPages } from '@/lib/page-tree-utils';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 
 /**
  * Heading id of a "---Label---" group, one hyphen per replaced character:
@@ -49,18 +49,18 @@ export function TableOfContentsList({ section }: { section: string }) {
         return (
           <div key={id}>
             <h2 id={id} className="docs-index-heading">
-              <Link href={`${section}#${id}`}>{group.label}</Link>
+              <a href={`${section}#${id}`}>{group.label}</a>
             </h2>
             <ul className="docs-index not-prose">
               {group.pages.map((page, index) => (
                 <li key={page.url}>
-                  <Link href={page.url} className="docs-index-link">
+                  <IntentLink href={page.url} className="docs-index-link">
                     <span className="docs-index-num">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <span className="docs-index-label">{page.name}</span>
                     <ArrowUpRight aria-hidden className="docs-index-arrow" />
-                  </Link>
+                  </IntentLink>
                 </li>
               ))}
             </ul>

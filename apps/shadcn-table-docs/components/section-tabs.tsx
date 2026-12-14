@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NAV_LINKS } from '@/lib/layout.shared';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { SidebarCollapseButton } from '@/components/sidebar-collapse-button';
 
 /**
@@ -31,14 +31,14 @@ export function SectionTabs() {
         className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]"
       >
         {NAV_LINKS.map((l) => (
-          <Link
+          <IntentLink
             key={l.url}
             href={l.url}
             data-active={isActive(l.url, pathname) || undefined}
             className="-mb-px inline-flex shrink-0 items-center whitespace-nowrap border-b-2 border-transparent px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] [word-spacing:-0.4em] text-fd-muted-foreground transition-colors hover:text-(--docs-accent) data-active:border-(--docs-accent) data-active:text-(--docs-accent)"
           >
             {l.text}
-          </Link>
+          </IntentLink>
         ))}
       </nav>
     </div>

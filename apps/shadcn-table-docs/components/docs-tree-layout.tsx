@@ -8,10 +8,10 @@ import {
   usePathname as useNextPathname,
   useRouter,
 } from 'next/navigation';
-import Link from 'next/link';
 import Image from 'next/image';
 import { withMoreExamples } from '@/lib/more-examples';
 import { resolveDocsPathname } from '@/lib/page-tree-utils';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 
 const DocsPathname = createContext('');
 
@@ -30,8 +30,10 @@ function useDocsPathname() {
  * (`usePathname` of fumadocs-core/framework) the resolved pathname: an
  * address inside a section that has no page, such as `/docs/examples`,
  * reads as the section's first page, so the chrome never falls back to the
- * whole tree (v1.1.x D1). The other values are those of fumadocs'
- * NextProvider; the browser address is left as it is.
+ * whole tree (v1.1.x D1). Its Link is IntentLink, so the sidebar, the
+ * page footer, the links of the page text, the cards and the breadcrumb
+ * load their page on intent (v1.1.x D11). The other values are those of
+ * fumadocs' NextProvider; the browser address is left as it is.
  */
 export function DocsTreeLayout({ tree, ...props }: DocsLayoutProps) {
   const full = useMemo(() => withMoreExamples(tree), [tree]);
@@ -46,8 +48,9 @@ export function DocsTreeLayout({ tree, ...props }: DocsLayoutProps) {
         usePathname={useDocsPathname}
         useRouter={useRouter}
         useParams={useParams}
-        // the components NextProvider passes; fumadocs types them more loosely
-        Link={Link as Framework['Link']}
+        // NextProvider's Image, and the intent link (D11) for every fumadocs
+        // link; fumadocs types them more loosely
+        Link={IntentLink as Framework['Link']}
         Image={Image as Framework['Image']}
       >
         <DocsLayout {...props} tree={full} />
