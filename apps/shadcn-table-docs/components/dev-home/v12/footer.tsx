@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { Dune } from './dune';
 import { GITHUB_URL } from '@/components/dev-home/v4/nav';
 import { DISCORD_URL } from '@/lib/layout.shared';
@@ -58,12 +58,12 @@ export function Footer() {
       <Dune fps={6} className="v4-footer-dune" />
       <div className="v4-shell v4-footer-grid">
         <div className="v4-footer-brand">
-          <Link href="/" className="v4-wordmark">
+          <IntentLink href="/" className="v4-wordmark">
             <span aria-hidden="true" className="v4-wordmark-slash">
               {'//'}
             </span>
             <span>shadcn-table</span>
-          </Link>
+          </IntentLink>
           <p>
             MIT licensed. Built on TanStack Table and shadcn/ui. Ported from
             Material React Table.
@@ -87,9 +87,9 @@ export function Footer() {
                         {l.label}
                       </a>
                     ) : (
-                      <Link href={href} className="v4-footer-link">
+                      <IntentLink href={href} className="v4-footer-link">
                         {l.label}
-                      </Link>
+                      </IntentLink>
                     )}
                   </li>
                 );
