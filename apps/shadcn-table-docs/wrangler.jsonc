@@ -2,7 +2,7 @@
 // Test address: https://shadcn-table-docs.shadcn-table.workers.dev; no route
 // and no custom domain until the switch (spec 12).
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "shadcn-table-docs",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-16",
