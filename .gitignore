@@ -55,6 +55,10 @@ yarn-error.log*
 # vercel link
 .vercel
 
+# cloudflare build output (opennextjs-cloudflare, wrangler)
+.open-next/
+.wrangler/
+
 # test runner records (pnpm test)
 test/.out/
 
