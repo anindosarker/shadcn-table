@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "shadcn-table-storybook",
+  // Runs only where no static file matches: `/` and missing paths.
+  "main": "storybook-worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "storybook-static",
+  },
+}
