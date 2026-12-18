@@ -1,10 +1,12 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { source } from '@/lib/source';
 import { notFound } from 'next/navigation';
-import { generateOGImage } from 'fumadocs-ui/og';
-import { appName, getPageImageUrl } from '@/lib/shared';
+import { getPageImageUrl } from '@/lib/shared';
 
 export const revalidate = false;
 
+/** The page's social card, drawn before the build by lib/share-images.mjs. */
 export async function GET(
   _req: Request,
   { params }: RouteContext<'/og/docs/[...slug]'>,
@@ -13,10 +15,11 @@ export async function GET(
   const page = source.getPage(slug.slice(0, -1));
   if (!page) notFound();
 
-  return generateOGImage({
-    title: page.data.title,
-    description: page.data.description,
-    site: appName,
+  const png = await readFile(
+    join(process.cwd(), 'build/share-images/og/docs', ...slug),
+  );
+  return new Response(new Uint8Array(png), {
+    headers: { 'Content-Type': 'image/png' },
   });
 }
 

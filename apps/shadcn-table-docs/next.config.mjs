@@ -26,6 +26,11 @@ const config = {
       'storybook/test': './lib/storybook-test-stub.ts',
     },
   },
+  // The share images (lib/share-images.mjs) are read only by prerendered
+  // routes, so no server function needs them at request time.
+  outputFileTracingExcludes: {
+    '/*': ['./build/share-images/**'],
+  },
   // Any `<distDir>/types` edit Next makes to the tsconfig it reads lands in
   // the second server's git-ignored copy, not tsconfig.json.
   // A build or `next typegen` reads tsconfig.build.json (tsconfig.preview.json
