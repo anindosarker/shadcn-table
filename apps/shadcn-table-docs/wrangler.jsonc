@@ -1,0 +1,24 @@
+// The docs site as one Worker, built by the OpenNext adapter (spec 11, D16).
+// Test address: https://shadcn-table-docs.shadcn-table.workers.dev; no route
+// and no custom domain until the switch (spec 12).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shadcn-table-docs",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  // Unminified, the bundle (about 55 MB) fails the 1 s startup limit of
+  // Workers at upload (code 10021); minified it is about 45 MB.
+  "minify": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // The /r/<style>/<name>.json rewrites of next.config.mjs reach a static
+    // file only through the Worker (the adapter's asset resolver), so /r/
+    // runs the Worker first; the adapter requires the two settings below then.
+    "run_worker_first": ["/r/*"],
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}
