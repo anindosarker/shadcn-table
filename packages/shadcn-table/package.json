@@ -18,6 +18,7 @@
     "storybook:build:radix": "ST_BASE=radix storybook build -o storybook-static/radix",
     "storybook:build:aria": "ST_BASE=aria storybook build -o storybook-static/aria",
     "storybook:build": "pnpm storybook:build:base && pnpm storybook:build:radix && pnpm storybook:build:aria && node -e \"require('fs').writeFileSync('storybook-static/version.txt', require('./package.json').version + '\\\\n')\"",
+    "cf:deploy": "wrangler deploy",
     "test:base": "ST_BASE=base vitest run",
     "test:radix": "ST_BASE=radix vitest run",
     "test:aria": "ST_BASE=aria vitest run",
