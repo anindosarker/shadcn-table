@@ -9,6 +9,9 @@ const eslintConfig = defineConfig([
     '.next-*/**',
     'out/**',
     'build/**',
+    // Cloudflare build output (cf:build)
+    '.open-next/**',
+    '.wrangler/**',
     'next-env.d.ts',
     '.source/**',
     //installed Radix UI copy of the table and its parts (lib:install radix), linted in packages/shadcn-table
