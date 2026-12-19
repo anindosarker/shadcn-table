@@ -6,6 +6,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [{ "pattern": "storybook.shadcn-table.com", "custom_domain": true }],
   "assets": {
     "directory": "storybook-static",
   },
