@@ -37,10 +37,11 @@
     "pngjs": "7.0.0",
     "prettier": "^3.6.2",
     "serve": "^14.2.6",
-    "turbo": "2.5.6"
+    "turbo": "2.5.6",
+    "wrangler": "^4.176.0"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "packageManager": "pnpm@10.13.1",
   "pnpm": {

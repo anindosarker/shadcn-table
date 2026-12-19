@@ -131,8 +131,9 @@ CI runs the same tests. `.github/workflows/pr.yml` on every pull request, twenty
 `## Unreleased` lines in `CHANGELOG.md`. The label `ci:skip` on a PR into `master` reports every
 test job green without running it (D153): maintainers only, for a change the owner said ships
 without a release, together with `release:skip`. `.github/workflows/release.yml` on every push to
-`master`, four jobs: `Check Release`, `Verify Deployment` (waits for www and storybook to serve
-the version, then tags), `Validate Production`, `Publish Release`.
+`master`, five jobs: `Check Release`, `Deploy Cloudflare` (builds both sites and uploads them to
+the two Cloudflare Workers), `Verify Deployment` (waits for www and storybook to serve the version,
+then tags), `Validate Production`, `Publish Release`.
 
 Preview (Ctrl-C stops every server; the first two remove `.dev`, the root one also restores the production hosted registry):
 
