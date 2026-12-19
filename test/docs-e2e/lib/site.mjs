@@ -33,9 +33,10 @@
  *   examples closed) and of a story page (open) links it, and the sitemap
  *   lists it. Its served article numbers every link as an <ol> with a
  *   `start`, without a gap, and in the browser each number equals the
- *   number of the story's sidebar row (v1.0.x D7). The docs search
- *   (/api/search) finds story pages for a story name and no row of the list
- *   page, and the list page once by its title (v1.0.x D6).
+ *   number of the story's sidebar row (v1.0.x D7). The search dialog,
+ *   which searches the index /api/search exports in the browser (v1.1.x
+ *   D25), finds story pages for a story name and no row of the list page,
+ *   and the list page once by its title (v1.0.x D6).
  * - No link to `/docs/examples` (v1.1.x D1): every sitemap page, the home
  *   page and a missing address, fetched as served HTML, link the first
  *   example itself, never the section address that only redirects.
@@ -632,46 +633,81 @@ const STORY_QUERIES = [
 ];
 
 /**
- * v1.0.x D6, through the address the search dialog reads: a story name
- * finds story pages and no row of the list page; the list page's title finds
- * it once, as one page result with no row of its body (fumadocs gives every
- * page its description as a row of its own, build-doc line 20).
+ * v1.0.x D6, through the search dialog of the page: a story name finds story
+ * pages and no row of the list page; the list page's title finds it once, as
+ * one page result with no row of its body (fumadocs gives every page its
+ * description as a row of its own, build-doc line 20). A result's option id
+ * is `fd-search-option-` and its index id: `<url>#` for a page,
+ * `<url>#-<n>` for its rows (app/api/search/route.ts).
  */
 async function listPageSearch(page, check) {
-  const origin = new URL(page.url()).origin;
+  const { description } = pageHead(
+    await (await fetch(new URL(page.url()).origin + LIST_ROUTE)).text(),
+  );
+  await page.keyboard.press('ControlOrMeta+k');
+  const dialog = page.getByRole('dialog');
+  const input = dialog.getByRole('combobox');
+  const open = await input
+    .waitFor({ timeout: 10000 })
+    .then(() => true)
+    .catch(() => false);
+  check('search dialog opens', open);
   const search = async (query) => {
-    const res = await fetch(
-      `${origin}/api/search?query=${encodeURIComponent(query)}`,
+    if (!open) return [];
+    await input.fill(query);
+    const done = await page
+      .waitForFunction(
+        (query) => {
+          const content = document.getElementById('fd-search-dialog-content');
+          const field = content?.querySelector('[data-fd-search-dialog-input]');
+          const list = content?.querySelector('#fd-search-list');
+          return (
+            field?.value === query &&
+            !content.querySelector('.animate-pulse') &&
+            (list?.getAttribute('role') === 'listbox' ||
+              !!list?.querySelector('[role=status]'))
+          );
+        },
+        query,
+        { timeout: 30000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    if (!done) return [];
+    return dialog.getByRole('option').evaluateAll((options) =>
+      options.map((option) => {
+        const id = option.id.replace(/^fd-search-option-/, '');
+        return {
+          id,
+          url: id.split('#')[0],
+          text: option.textContent.trim(),
+        };
+      }),
     );
-    return res.ok ? await res.json() : [];
   };
-  const listRows = (results) =>
-    results.filter((r) => String(r.url).split('#')[0] === LIST_ROUTE);
   for (const query of STORY_QUERIES) {
     const results = await search(query);
-    const stories = results.filter((r) =>
-      String(r.url).startsWith(`${LIST_ROUTE}/`),
-    );
-    const rows = listRows(results);
+    const stories = results.filter((r) => r.url.startsWith(`${LIST_ROUTE}/`));
+    const rows = results.filter((r) => r.url === LIST_ROUTE);
     check(
       `search "${query}": story pages, no list page row`,
       stories.length > 0 && rows.length === 0,
       `story results=${stories.length} list page rows=${rows.length}`,
     );
   }
-  const { description } = pageHead(
-    await (await fetch(origin + LIST_ROUTE)).text(),
+  const rows = (await search('More examples')).filter(
+    (r) => r.url === LIST_ROUTE,
   );
-  const rows = listRows(await search('More examples'));
-  const pages = rows.filter((r) => r.type === 'page');
+  const pages = rows.filter((r) => r.id === `${LIST_ROUTE}#`);
   const body = rows.filter(
-    (r) => r.type !== 'page' && r.content !== description,
+    (r) => r.id !== `${LIST_ROUTE}#` && r.text !== description,
   );
   check(
     'search "More examples": the list page once',
     pages.length === 1 && body.length === 0,
     `page results=${pages.length} body rows=${body.length}`,
   );
+  await page.keyboard.press('Escape');
 }
 
 /** D5: the served sidebar links the list page, More examples closed and open. */
