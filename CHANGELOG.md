@@ -15,6 +15,10 @@ publishes the section as the GitHub release notes.
 
 - The pages of the docs site on Cloudflare send browsers `cache-control: public, max-age=0, must-revalidate`, as Vercel did, so a reader who comes back after a release gets the new page at once (D22).
 
+#### Spec 15 Static search
+
+- The search of the docs site runs in the reader's browser: the dialog fetches the search index once, at the first query, from `/search-index.json`, a file made when the site is built, and searches it there (D25). The search field, the keys and the results stay as they were. On Cloudflare the index is a static file, so a search runs no Worker; `cf:build` copies it into the static files after the adapter build. `/api/search` is gone.
+
 ## 1.1.2 - 2026-12-19
 
 ### Docs
