@@ -11,11 +11,29 @@ publishes the section as the GitHub release notes.
 
 ### Docs
 
-#### Spec 11 Cloudflare proof
+#### Spec 11 Next.js upgrade for Cloudflare
 
 - The docs site runs on Next.js 16.5.3 and is built for Cloudflare Workers with the OpenNext adapter; www.shadcn-table.com is still served by Vercel, from the same source (D16).
+
+#### Spec 11 Cloudflare docs deploy
+
 - The docs site and the Storybook site are also served on two test addresses of Cloudflare, with the same pages, markdown copies, registry files, search and redirects as the live site (D16).
+
+#### Spec 11 Cloudflare Storybook deploy
+
+- The Storybook site is served on its Cloudflare test address as static files; its root address redirects to `/base/` as on the live site (D16).
+
+#### Spec 11 Docs lint ignores Cloudflare build output
+
+- The lint of the docs app skips the Cloudflare build folders `.open-next/` and `.wrangler/` (D16).
+
+#### Spec 11 Worker startup margin
+
 - The share images of the docs site (`/opengraph-image`, `/apple-icon` and the image of each docs page) are drawn when the site is built and keep their addresses (D16).
+
+#### Spec 11 Node version for the share image step
+
+- The repository needs Node 22.18 or later, for the build step that draws the share images (D16).
 
 #### Spec 12 Cloudflare release deploy
 
