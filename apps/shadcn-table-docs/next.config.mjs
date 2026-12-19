@@ -85,6 +85,8 @@ const config = {
           key: 'Permissions-Policy',
           value: 'camera=(), microphone=(), geolocation=()',
         },
+        // Vercel's value: the s-maxage of a prerendered route let a browser show the previous release once (D22).
+        { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
       ],
     },
   ],
