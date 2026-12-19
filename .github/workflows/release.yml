@@ -8,11 +8,12 @@ run-name: "${{ inputs.version && format('Release {0}', inputs.version) || 'Relea
 # Release (tools/release/check-release.mjs):
 #   release  `## Unreleased` is gone and v<package version> is untagged (the
 #            release PR merged with its `chore: version <v>` commit from the
-#            Prepare Release job of pr.yml): Verify Deployment waits until
-#            www and storybook serve the version and tags this commit,
-#            Validate Production checks the live site, Publish Release
-#            creates the GitHub release and comments "Released in v<v>" on
-#            the PRs it shipped.
+#            Prepare Release job of pr.yml): Deploy Cloudflare builds both
+#            sites and uploads them to the two Workers, Verify Deployment
+#            waits until www and storybook serve the version and tags this
+#            commit, Validate Production checks the live site, Publish
+#            Release creates the GitHub release and comments "Released in
+#            v<v>" on the PRs it shipped.
 #   none     anything else (the version is tagged, or `## Unreleased` has
 #            lines: merged without the bump, a warning): every job skips.
 # workflow_dispatch runs the release path for `version` (default: the package
@@ -59,12 +60,51 @@ jobs:
         id: check
         run: node tools/release/check-release.mjs
 
+  # Builds both sites from the version commit and uploads them to the two
+  # Workers (spec 12, D16). Only master deploys: a dispatch from another
+  # branch skips this job and Verify Deployment polls as before.
+  deploy-cloudflare:
+    name: Deploy Cloudflare
+    needs: check-release
+    if: needs.check-release.outputs.mode == 'release' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Public values of the built pages, the same as the production
+      # environment of the Vercel project.
+      NEXT_PUBLIC_SITE_URL: https://www.shadcn-table.com
+      NEXT_PUBLIC_POSTHOG_KEY: phc_nypcsehL6npzQop3e2hUg3tDoiqv2H4S7SPPG8LAUapu
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the docs site
+        run: pnpm --filter shadcn-table-docs cf:build
+      - name: Deploy the docs site to the Worker shadcn-table-docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter shadcn-table-docs cf:deploy
+      # The package script, not the root one: it writes version.txt.
+      - name: Build the Storybook site
+        run: pnpm --filter shadcn-table storybook:build
+      - name: Deploy the Storybook site to the Worker shadcn-table-storybook
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter shadcn-table cf:deploy
+
   # Vercel builds master on the version commit; both sites serve the version
   # once that deployment is live. The poll comes before the tag.
   verify-deployment:
     name: Verify Deployment
-    needs: check-release
-    if: needs.check-release.outputs.mode == 'release'
+    needs: [check-release, deploy-cloudflare]
+    # Runs when Deploy Cloudflare passed or skipped (a dispatch off master).
+    if: ${{ !failure() && !cancelled() && needs.check-release.outputs.mode == 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
