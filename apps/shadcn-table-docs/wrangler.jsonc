@@ -33,8 +33,7 @@
     // The /r/<style>/<name>.json rewrites of next.config.mjs reach a static
     // file only through the Worker (the adapter's asset resolver), so /r/
     // runs the Worker first; the adapter requires the two settings below then.
-    // The plain files skip it, so a registry download is no Worker request (D23).
-    "run_worker_first": ["/r/*", "!/r/radix/*", "!/r/base/*", "!/r/aria/*"],
+    "run_worker_first": ["/r/*"],
     "html_handling": "none",
     "not_found_handling": "none"
   }
