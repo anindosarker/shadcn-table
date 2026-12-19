@@ -106,8 +106,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm --filter shadcn-table cf:deploy
 
-  # Vercel builds master on the version commit; both sites serve the version
-  # once that deployment is live. The poll comes before the tag.
+  # deploy-cloudflare uploads both Workers on the version commit; both sites
+  # serve the version once that upload is live. The poll comes before the tag.
   verify-deployment:
     name: Verify Deployment
     needs: [check-release, deploy-cloudflare]

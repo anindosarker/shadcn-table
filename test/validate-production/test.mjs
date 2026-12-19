@@ -17,7 +17,7 @@
 //   Storybook /<base>/ for every base: 200 HTML, the canonical
 //     https://storybook.shadcn-table.com/<base>/ and a title that holds the
 //     base label (D1); / redirects 308 to /<DEFAULT_BASE>/ with the query kept
-//     (the vercel.json redirect)
+//     (packages/shadcn-table/storybook-worker.js)
 //   /SKILL.md: 200, names every base (BASE_LABELS)
 //   /llms.txt: 200
 // Summary `http pass`.
@@ -173,7 +173,7 @@ const httpChecks = async (ROOT, SITE) => {
   }
 
   // Every base under /<base>/ with its own head (D1); the root redirects
-  // permanently to the default base (vercel.json), query string included.
+  // permanently to the default base (storybook-worker.js), query string included.
   for (const base of BASES) {
     const url = `${STORYBOOK}/${base}/`;
     const page = await get(url);
@@ -199,8 +199,8 @@ const httpChecks = async (ROOT, SITE) => {
         `${url} redirects to /${DEFAULT_BASE}/${query}`,
         res.status === 308 &&
           location.pathname === `/${DEFAULT_BASE}/` &&
-          // Vercel percent-encodes the forwarded query value
-          // (`?path=%2Fstory%2Fx`), so compare the decoded parameter.
+          // The decoded parameter is compared, so a host that percent-encodes
+          // the query value (`?path=%2Fstory%2Fx`, as Vercel did) passes too.
           location.searchParams.get('path') === '/story/x',
         `status=${res.status} location=${location.href}`,
       );

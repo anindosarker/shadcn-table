@@ -72,7 +72,8 @@ const config = {
   }),
   // Security response headers on every path, the root included (D57). No
   // Content-Security-Policy: it needs nonces for Next's inline scripts,
-  // PostHog and fonts. Vercel sets Strict-Transport-Security itself.
+  // PostHog and fonts. Strict-Transport-Security comes from a response header
+  // Transform Rule of the Cloudflare zone.
   headers: async () => [
     {
       source: '/:path*',
