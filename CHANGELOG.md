@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 12 Docs page cache header
+
+- The pages of the docs site on Cloudflare send browsers `cache-control: public, max-age=0, must-revalidate`, as Vercel did, so a reader who comes back after a release gets the new page at once (D22).
+
 ## 1.1.2 - 2026-12-19
 
 ### Docs
