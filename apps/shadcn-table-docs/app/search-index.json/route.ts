@@ -5,7 +5,9 @@ import { createFromSource } from 'fumadocs-core/search/server';
 /** The list page of every story page, /docs/examples/more (v1.0.x D5). */
 const STORY_LIST_URL = MORE_EXAMPLES_URL.slice(0, -1);
 
-export const { GET } = createFromSource(source, {
+export const revalidate = false;
+
+export const { staticGET: GET } = createFromSource(source, {
   // fumadocs ids a page's headings and paragraphs `<page id>-<n>`, so with
   // the URL as the page id a page `<slug>-<n>` (basic-new-format-2) collides
   // with a heading of `<slug>` and the index fails to build. The trailing
