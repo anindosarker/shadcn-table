@@ -7,6 +7,7 @@
   "repository": "github:anindosarker/shadcn-table",
   "homepage": "https://www.shadcn-table.com",
   "scripts": {
+    "prebuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/share-images.mjs",
     "build": "pnpm -w registry:build && pnpm -w registry:items && pnpm -w registry:hosted && node lib/example-variants.mjs && node lib/story-variants.mjs && pnpm types:bases && node lib/build-styles.mjs --minify && next build",
     "predev": "node lib/example-variants.mjs && node lib/story-variants.mjs && node lib/build-styles.mjs",
     "dev": "NEXT_DEV=1 node lib/dev-tsconfig.mjs && NEXT_DEV=1 next dev -p ${PORT:-5320}",
