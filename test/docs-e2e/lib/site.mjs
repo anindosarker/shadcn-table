@@ -34,7 +34,7 @@
  *   lists it. Its served article numbers every link as an <ol> with a
  *   `start`, without a gap, and in the browser each number equals the
  *   number of the story's sidebar row (v1.0.x D7). The search dialog,
- *   which searches the index /api/search exports in the browser (v1.1.x
+ *   which searches the index of /search-index.json in the browser (v1.1.x
  *   D25), finds story pages for a story name and no row of the list page,
  *   and the list page once by its title (v1.0.x D6).
  * - No link to `/docs/examples` (v1.1.x D1): every sitemap page, the home
@@ -638,7 +638,7 @@ const STORY_QUERIES = [
  * one page result with no row of its body (fumadocs gives every page its
  * description as a row of its own, build-doc line 20). A result's option id
  * is `fd-search-option-` and its index id: `<url>#` for a page,
- * `<url>#-<n>` for its rows (app/api/search/route.ts).
+ * `<url>#-<n>` for its rows (app/search-index.json/route.ts).
  */
 async function listPageSearch(page, check) {
   const { description } = pageHead(
