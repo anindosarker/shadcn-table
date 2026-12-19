@@ -8,16 +8,19 @@ run-name: "${{ inputs.version && format('Release {0}', inputs.version) || 'Relea
 # Release (tools/release/check-release.mjs):
 #   release  `## Unreleased` is gone and v<package version> is untagged (the
 #            release PR merged with its `chore: version <v>` commit from the
-#            Prepare Release job of pr.yml): Verify Deployment waits until
-#            www and storybook serve the version and tags this commit,
-#            Validate Production checks the live site, Publish Release
-#            creates the GitHub release and comments "Released in v<v>" on
-#            the PRs it shipped.
+#            Prepare Release job of pr.yml): Deploy Cloudflare builds both
+#            sites and uploads them to the two Workers, Verify Deployment
+#            waits until www and storybook serve the version and tags this
+#            commit, Validate Production checks the live site, Publish
+#            Release creates the GitHub release and comments "Released in
+#            v<v>" on the PRs it shipped.
 #   none     anything else (the version is tagged, or `## Unreleased` has
 #            lines: merged without the bump, a warning): every job skips.
 # workflow_dispatch runs the release path for `version` (default: the package
 # version) without tagging, to re-run after a failed late step; dry_run (the
-# default) also skips Publish Release.
+# default) also skips Publish Release. A dispatch on master, dry_run included,
+# uploads both sites to the Workers again; from another branch Deploy
+# Cloudflare builds them and uploads nothing.
 on:
   push:
     branches: [master]
@@ -28,7 +31,7 @@ on:
         type: string
         required: false
       dry_run:
-        description: Run every check and skip Publish Release (gh release create and the PR comments)
+        description: Run every check and skip Publish Release (gh release create and the PR comments); on master both sites are still deployed again
         type: boolean
         default: true
 
@@ -59,11 +62,55 @@ jobs:
         id: check
         run: node tools/release/check-release.mjs
 
+  # Builds both sites from the version commit and uploads them to the two
+  # Workers (spec 12, D16). Both builds come before the first upload, so a
+  # failed build leaves both Workers on the previous version. Only master
+  # uploads: a dispatch from another branch still builds both sites, on
+  # purpose, as a proof on a GitHub runner before a release, and skips the
+  # two deploy steps. The guard is on the steps, not the job: a skipped job
+  # would skip every job after it.
+  deploy-cloudflare:
+    name: Deploy Cloudflare
+    needs: check-release
+    if: needs.check-release.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Public values of the built pages, the same as the production
+      # environment of the Vercel project.
+      NEXT_PUBLIC_SITE_URL: https://www.shadcn-table.com
+      NEXT_PUBLIC_POSTHOG_KEY: phc_nypcsehL6npzQop3e2hUg3tDoiqv2H4S7SPPG8LAUapu
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the docs site
+        run: pnpm --filter shadcn-table-docs cf:build
+      # The package script, not the root one: it writes version.txt.
+      - name: Build the Storybook site
+        run: pnpm --filter shadcn-table storybook:build
+      - name: Deploy the docs site to the Worker shadcn-table-docs
+        if: github.ref == 'refs/heads/master'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter shadcn-table-docs cf:deploy
+      - name: Deploy the Storybook site to the Worker shadcn-table-storybook
+        if: github.ref == 'refs/heads/master'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter shadcn-table cf:deploy
+
   # Vercel builds master on the version commit; both sites serve the version
   # once that deployment is live. The poll comes before the tag.
   verify-deployment:
     name: Verify Deployment
-    needs: check-release
+    needs: [check-release, deploy-cloudflare]
     if: needs.check-release.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 25
