@@ -14,9 +14,11 @@ export async function GET(
   const { slug } = await params;
   const page = source.getPage(slug.slice(0, -1));
   if (!page) notFound();
+  const { segments } = getPageImageUrl(page);
+  if (slug.at(-1) !== segments.at(-1)) notFound();
 
   const png = await readFile(
-    join(process.cwd(), 'build/share-images/og/docs', ...slug),
+    join(process.cwd(), 'build/share-images/og/docs', ...segments),
   );
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png' },
