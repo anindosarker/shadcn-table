@@ -31,7 +31,7 @@ export default function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Without a matcher the proxy ran as a function on every request (assets, bots), the main Vercel cost (D66); both rewrites only match under /docs.
+// Both rewrites only match under /docs, so the proxy runs nowhere else (D66).
 export const config = {
   matcher: ['/docs', '/docs/:path*'],
 };

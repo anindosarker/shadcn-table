@@ -1,13 +1,14 @@
-// The docs site as one Worker, built by the OpenNext adapter (spec 11, D16).
-// Test address: https://shadcn-table-docs.shadcn-table.workers.dev; no route
-// and no custom domain until the switch (spec 12).
+// The docs site as one Worker, built by the OpenNext adapter (spec 11, D16),
+// served at www.shadcn-table.com as a custom domain (spec 12).
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "shadcn-table-docs",
   "main": "custom-worker.mjs",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.shadcn-table.com", "custom_domain": true }],
   // The server handler is uploaded as a module of its own, compiled by the
   // first request that needs it, not at startup: bundled into the Worker it
   // took the startup to about 0.7 to 0.95 s of the 1 s that Workers allow.

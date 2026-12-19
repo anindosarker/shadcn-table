@@ -11,7 +11,7 @@ import type { PostHog } from 'posthog-js';
  * `NEXT_PUBLIC_POSTHOG_KEY` nothing loads and nothing is queued.
  */
 
-/** Project key; unset locally and in previews without the Vercel env. */
+/** Project key; unset locally, set by the release deploy (release.yml). */
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 /** The longest wait for an idle moment before loading anyway. */

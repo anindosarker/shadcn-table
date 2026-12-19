@@ -16,8 +16,10 @@
 //   folder. Hand edits land in its tree first.
 // - DEFAULT_BASE is what a reader sees before choosing: the docs base
 //   tabs open on it (apps/shadcn-table-docs/lib/install.ts, defaultBase),
-//   the Storybook root redirects to its build (vercel.json, written by hand
-//   to match; validate-production checks it after a deploy) and the tools build it
+//   the Storybook root redirects to its build (packages/shadcn-table/
+//   storybook-worker.js, and vercel.json for the way back to Vercel, both
+//   written by hand to match; validate-production checks it after a deploy)
+//   and the tools build it
 //   when ST_BASE is unset (resolveBase).
 // No base lives at the Storybook root: the static builds sit side by side under
 // storybook-static/<base>/ (`storybook:build:<base>`).
