@@ -15,6 +15,10 @@ publishes the section as the GitHub release notes.
 
 - The pages of the docs site on Cloudflare send browsers `cache-control: public, max-age=0, must-revalidate`, as Vercel did, so a reader who comes back after a release gets the new page at once (D22).
 
+#### Spec 15 Example data in the Worker
+
+- On Cloudflare the four example data addresses (`/api/data`, `/api/treedata`, `/api/users` and `/api/moredata/<number>`) are answered by a small piece of code in the Worker, before the server code of Next.js, so they stay inside the processor time of the free plan; their addresses and answers do not change (D25).
+
 ## 1.1.2 - 2026-12-19
 
 ### Docs
