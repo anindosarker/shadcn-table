@@ -3,6 +3,9 @@
 import * as React from 'react';
 import type { SharedProps } from 'fumadocs-ui/contexts/search';
 
+/** The prerendered index of app/search-index.json/route.ts. */
+const SEARCH_INDEX_URL = '/search-index.json';
+
 const subscribe = () => () => {};
 
 const StaticSearchDialog = React.lazy(async () => {
@@ -14,11 +17,11 @@ const StaticSearchDialog = React.lazy(async () => {
 
   /**
    * fumadocs' default search dialog (search-default.js) with the static
-   * client: it searches the index /api/search exports, in the browser.
+   * client: it searches the index of /search-index.json, in the browser.
    */
   function StaticSearch(props: SharedProps) {
     const { locale } = useI18n();
-    const search = useStaticSearch({ locale });
+    const search = useStaticSearch({ locale, from: SEARCH_INDEX_URL });
     return (
       <parts.SearchDialog {...search} {...props}>
         <parts.SearchDialogOverlay />
