@@ -7,6 +7,20 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 11 Cloudflare proof
+
+- The docs site runs on Next.js 16.5.3 and is built for Cloudflare Workers with the OpenNext adapter; www.shadcn-table.com is still served by Vercel, from the same source (D16).
+- The docs site and the Storybook site are also served on two test addresses of Cloudflare, with the same pages, markdown copies, registry files, search and redirects as the live site (D16).
+- The share images of the docs site (`/opengraph-image`, `/apple-icon` and the image of each docs page) are drawn when the site is built and keep their addresses (D16).
+
+#### Spec 12 Cloudflare release deploy
+
+- A release also builds the docs site and the Storybook site and uploads them to their two Cloudflare Workers, before the version is tagged (D16, D18).
+
 ## 1.1.1 - 2026-12-14
 
 ### Docs
