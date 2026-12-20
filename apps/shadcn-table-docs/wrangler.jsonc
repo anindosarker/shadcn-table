@@ -30,10 +30,9 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    // The /r/<style>/<name>.json rewrites of next.config.mjs reach a static
-    // file only through the Worker (the adapter's asset resolver), so /r/
-    // runs the Worker first; the adapter requires the two settings below then.
-    "run_worker_first": ["/r/*"],
+    // No run_worker_first: a request that finds a file runs no Worker (D23);
+    // custom-worker.mjs answers /r/<style>/<name>.json. Public files only at
+    // their exact path, as Next.js serves them.
     "html_handling": "none",
     "not_found_handling": "none"
   }
