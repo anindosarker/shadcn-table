@@ -19,6 +19,10 @@ publishes the section as the GitHub release notes.
 
 - The guides Sorting, Column Resizing, Column Grouping and Overflow Tooltip and the Introduction get a `searchTitle`, so their `<title>` holds the words people search, such as `Shadcn Table Sorting: Sortable Columns Guide | shadcn-table` (D33). The four guides also get a new `description` that names their sections in those words. The heading, the sidebar label, the breadcrumb, the share image, the llms output and the body of each page keep `title` and do not change.
 
+#### Spec 17 Star ask preview page
+
+- A preview page at `/dev/star-ask` shows the variants of a GitHub star button for the header and of a card that asks for a star after a copy (D32). It exists on the local dev server only (`pnpm dev`); no production build holds it, and the live site is unchanged.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs
