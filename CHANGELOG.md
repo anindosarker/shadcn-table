@@ -11,6 +11,10 @@ publishes the section as the GitHub release notes.
 
 ### Docs
 
+#### Spec 12 Cloudflare domain switch
+
+- Since 2026-12-19 www.shadcn-table.com and storybook.shadcn-table.com are served by Cloudflare, by the Workers of the docs site and the Storybook site, under the same addresses as before; the two Cloudflare test addresses are off (D16).
+
 #### Spec 12 Docs page cache header
 
 - The pages of the docs site on Cloudflare send browsers `cache-control: public, max-age=0, must-revalidate`, as Vercel did, so a reader who comes back after a release gets the new page at once (D22).
