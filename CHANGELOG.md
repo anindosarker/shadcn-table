@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 17 Star ask preview page
+
+- A preview page at `/dev/star-ask` shows the variants of a GitHub star button for the header and of a card that asks for a star after a copy (D32). It exists on the local dev server only (`pnpm dev`); no production build holds it, and the live site is unchanged.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs
