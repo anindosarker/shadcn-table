@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getPageImageUrl } from '@/lib/shared';
 
 export const revalidate = false;
+export const dynamicParams = false;
 
 /** The page's social card, drawn before the build by lib/share-images.mjs. */
 export async function GET(
