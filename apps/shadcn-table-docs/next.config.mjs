@@ -1,6 +1,7 @@
 import { createMDX } from 'fumadocs-mdx/next';
 import { DOCS_ENTRY_URL } from './lib/docs-entry.mjs';
 import { EXAMPLES_URL, FIRST_EXAMPLE_URL } from './lib/examples-entry.mjs';
+import { SITE_HEADERS } from './lib/site-headers.mjs';
 
 const withMDX = createMDX({ agentRules: false });
 
@@ -70,26 +71,7 @@ const config = {
       },
     ],
   }),
-  // Security response headers on every path, the root included (D57). No
-  // Content-Security-Policy: it needs nonces for Next's inline scripts,
-  // PostHog and fonts. Strict-Transport-Security comes from a response header
-  // Transform Rule of the Cloudflare zone.
-  headers: async () => [
-    {
-      source: '/:path*',
-      headers: [
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-        {
-          key: 'Permissions-Policy',
-          value: 'camera=(), microphone=(), geolocation=()',
-        },
-        // Vercel's value: the s-maxage of a prerendered route let a browser show the previous release once (D22).
-        { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
-      ],
-    },
-  ],
+  headers: async () => [{ source: '/:path*', headers: SITE_HEADERS }],
   // MRT's docs index is a table of contents page; the sidebar already is one.
   redirects: async () => [
     {
