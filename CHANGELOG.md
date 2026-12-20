@@ -15,6 +15,10 @@ publishes the section as the GitHub release notes.
 
 - The docs search dialog starts loading the search index (`/search-index.json`) when it opens, with Ctrl or Cmd with K or a click on the search field, instead of at the first typed query, so the reader types while it loads (D25). It is still one load per page load, and a page view without the dialog loads none. The rows, texts and styles of the dialog are unchanged.
 
+#### Spec 15 Missing address without the server code
+
+- On Cloudflare an address with no page, file, redirect or rewrite gets the site's 404 page from the prerendered files, without loading the server code of Next.js, so a crawler asking for a missing address stays inside the processor time of the free plan (D28). The page and the status 404 do not change.
+
 ## 1.1.3 - 2026-12-20
 
 ### Docs
