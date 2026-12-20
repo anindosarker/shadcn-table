@@ -29,11 +29,12 @@ In the project, you can see:
 - `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
 - `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+| Route                                    | Description                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/(home)`                             | The route group for your landing page and other pages.                                                                                                                                                                                                                                                                                       |
+| `app/docs`                               | The documentation layout and pages.                                                                                                                                                                                                                                                                                                          |
+| `app/search-index.json/route.ts`         | The search index, prerendered at build time; the search dialog fetches it once and searches it in the browser.                                                                                                                                                                                                                               |
+| `app/api/{data,treedata,users,moredata}` | The example data of the docs examples. The rows and queries live in `lib/example-api/`; on Cloudflare, `custom-worker.mjs` answers `/api/data`, `/api/treedata`, `/api/users` and `/api/moredata/<number>` from it before the adapter. `lib/site-headers.mjs` holds the response headers, read by `next.config.mjs` and `custom-worker.mjs`. |
 
 ### Fumadocs MDX
 

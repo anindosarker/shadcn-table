@@ -7,6 +7,30 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## 1.1.3 - 2026-12-20
+
+### Docs
+
+#### Spec 12 Cloudflare domain switch
+
+- Since 2026-12-19 www.shadcn-table.com and storybook.shadcn-table.com are served by Cloudflare, by the Workers of the docs site and the Storybook site, under the same addresses as before; the two Cloudflare test addresses are off (D16).
+
+#### Spec 12 Docs page cache header
+
+- The pages of the docs site on Cloudflare send browsers `cache-control: public, max-age=0, must-revalidate`, as Vercel did, so a reader who comes back after a release gets the new page at once (D22).
+
+#### Spec 15 Static search
+
+- The search of the docs site runs in the reader's browser: the dialog fetches the search index once, at the first query, from `/search-index.json`, a file made when the site is built, and searches it there (D25). The search field, the keys and the results stay as they were. On Cloudflare the index is a static file, so a search runs no Worker; `cf:build` copies it into the static files after the adapter build. `/api/search` is gone.
+
+#### Spec 15 Example data in the Worker
+
+- On Cloudflare the four example data addresses (`/api/data`, `/api/treedata`, `/api/users` and `/api/moredata/<number>`) are answered by a small piece of code in the Worker, before the server code of Next.js, so they stay inside the processor time of the free plan; their addresses and answers do not change (D25).
+
+#### Spec 12 Registry files without the Worker
+
+- On Cloudflare a plain registry file (`/r/radix/*`, `/r/base/*`, `/r/aria/*`, the `registry.json` catalogs included) is served from the static files and runs no Worker, so a `shadcn add` download does not count against the Worker requests (D23). A style address `/r/<base>-<style>/<name>.json` is answered by the Worker's entry file with the plain file of its base, without Next.js; `lib/registry-styles.mjs` is the one list that file and the rewrites of `next.config.mjs` read. Every address answers with the same status, `content-type` and bytes as before, and an address with no file still gets the site's 404 page.
+
 ## 1.1.2 - 2026-12-19
 
 ### Docs

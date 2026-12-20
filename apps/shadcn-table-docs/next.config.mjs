@@ -1,6 +1,8 @@
 import { createMDX } from 'fumadocs-mdx/next';
 import { DOCS_ENTRY_URL } from './lib/docs-entry.mjs';
 import { EXAMPLES_URL, FIRST_EXAMPLE_URL } from './lib/examples-entry.mjs';
+import { REGISTRY_STYLE_REWRITES } from './lib/registry-styles.mjs';
+import { SITE_HEADERS } from './lib/site-headers.mjs';
 
 const withMDX = createMDX({ agentRules: false });
 
@@ -53,40 +55,10 @@ const config = {
   // project's shadcn style (`radix-nova`, `base-sera`, `aria-nova`, ...),
   // which maps onto the base directory. `/r/radix/*`, `/r/base/*` and
   // `/r/aria/*` are served as they are, the catalogs
-  // `/r/<base>/registry.json` included.
-  rewrites: async () => ({
-    afterFiles: [
-      {
-        source: '/r/:style(radix-.*)/:name.json',
-        destination: '/r/radix/:name.json',
-      },
-      {
-        source: '/r/:style(base-.*)/:name.json',
-        destination: '/r/base/:name.json',
-      },
-      {
-        source: '/r/:style(aria-.*)/:name.json',
-        destination: '/r/aria/:name.json',
-      },
-    ],
-  }),
-  // Security response headers on every path, the root included (D57). No
-  // Content-Security-Policy: it needs nonces for Next's inline scripts,
-  // PostHog and fonts. Vercel sets Strict-Transport-Security itself.
-  headers: async () => [
-    {
-      source: '/:path*',
-      headers: [
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-        {
-          key: 'Permissions-Policy',
-          value: 'camera=(), microphone=(), geolocation=()',
-        },
-      ],
-    },
-  ],
+  // `/r/<base>/registry.json` included. On Cloudflare custom-worker.mjs
+  // answers the styles from the same list (lib/registry-styles.mjs).
+  rewrites: async () => ({ afterFiles: REGISTRY_STYLE_REWRITES }),
+  headers: async () => [{ source: '/:path*', headers: SITE_HEADERS }],
   // MRT's docs index is a table of contents page; the sidebar already is one.
   redirects: async () => [
     {
