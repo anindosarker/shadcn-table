@@ -15,6 +15,11 @@ A full-featured React data table built on TanStack Table v9, installed into your
 
 </div>
 
+```bash
+pnpm dlx shadcn@latest init --base base
+pnpm dlx shadcn@latest add https://www.shadcn-table.com/r/base/shadcn-table.json
+```
+
 https://github.com/user-attachments/assets/029680c9-40a8-430a-86b4-36bc7363ad22
 
 One copy of the table per shadcn base: Base UI, Radix UI and React Aria.
@@ -22,12 +27,7 @@ Everything exported is public API; upgrade with `shadcn add --overwrite` and the
 
 ## Quick start
 
-Base UI:
-
-```bash
-pnpm dlx shadcn@latest init --base base
-pnpm dlx shadcn@latest add https://www.shadcn-table.com/r/base/shadcn-table.json
-```
+Base UI: the two commands at the top of this page.
 
 <details>
 <summary>Radix UI, React Aria and other install forms</summary>
