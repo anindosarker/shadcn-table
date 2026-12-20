@@ -23,6 +23,10 @@ publishes the section as the GitHub release notes.
 
 - On Cloudflare the four example data addresses (`/api/data`, `/api/treedata`, `/api/users` and `/api/moredata/<number>`) are answered by a small piece of code in the Worker, before the server code of Next.js, so they stay inside the processor time of the free plan; their addresses and answers do not change (D25).
 
+#### Spec 12 Registry files without the Worker
+
+- On Cloudflare a plain registry file (`/r/radix/*`, `/r/base/*`, `/r/aria/*`, the `registry.json` catalogs included) is served from the static files and runs no Worker, so a `shadcn add` download does not count against the Worker requests (D23). A style address `/r/<base>-<style>/<name>.json` is answered by the Worker's entry file with the plain file of its base, without Next.js; `lib/registry-styles.mjs` is the one list that file and the rewrites of `next.config.mjs` read. Every address answers with the same status, `content-type` and bytes as before, and an address with no file still gets the site's 404 page.
+
 ## 1.1.2 - 2026-12-19
 
 ### Docs
