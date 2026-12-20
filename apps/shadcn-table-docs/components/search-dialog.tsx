@@ -9,11 +9,12 @@ const SEARCH_INDEX_URL = '/search-index.json';
 const subscribe = () => () => {};
 
 const StaticSearchDialog = React.lazy(async () => {
-  const [parts, { useStaticSearch }, { useI18n }] = await Promise.all([
-    import('fumadocs-ui/components/dialog/search'),
-    import('fumadocs-core/search/client'),
-    import('fumadocs-ui/contexts/i18n'),
-  ]);
+  const [parts, { staticClient, useStaticSearch }, { useI18n }] =
+    await Promise.all([
+      import('fumadocs-ui/components/dialog/search'),
+      import('fumadocs-core/search/client/orama-static'),
+      import('fumadocs-ui/contexts/i18n'),
+    ]);
 
   /**
    * fumadocs' default search dialog (search-default.js) with the static
@@ -22,6 +23,15 @@ const StaticSearchDialog = React.lazy(async () => {
   function StaticSearch(props: SharedProps) {
     const { locale } = useI18n();
     const search = useStaticSearch({ locale, from: SEARCH_INDEX_URL });
+    const { open } = props;
+
+    React.useEffect(() => {
+      if (!open) return;
+      // A blank query matches nothing: it only loads the index useStaticSearch reads.
+      const client = staticClient({ locale, from: SEARCH_INDEX_URL });
+      Promise.resolve(client.search(' ')).catch(() => {});
+    }, [open, locale]);
+
     return (
       <parts.SearchDialog {...search} {...props}>
         <parts.SearchDialogOverlay />

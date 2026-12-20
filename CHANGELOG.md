@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 15 Search index loads when the dialog opens
+
+- The docs search dialog starts loading the search index (`/search-index.json`) when it opens, with Ctrl or Cmd with K or a click on the search field, instead of at the first typed query, so the reader types while it loads (D25). It is still one load per page load, and a page view without the dialog loads none. The rows, texts and styles of the dialog are unchanged.
+
 ## 1.1.3 - 2026-12-20
 
 ### Docs
