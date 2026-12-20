@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 15 Missing address without the server code
+
+- On Cloudflare an address with no page, file, redirect or rewrite gets the site's 404 page from the prerendered files, without loading the server code of Next.js, so a crawler asking for a missing address stays inside the processor time of the free plan (D28). The page and the status 404 do not change.
+
 ## 1.1.3 - 2026-12-20
 
 ### Docs
