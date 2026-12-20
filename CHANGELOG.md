@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 18 README first screen
+
+- The two Base UI install commands of the README stand directly under the header block, above the video, so a reader of the repository page sees how to install the table before scrolling (D33). `## Quick start` points to them instead of repeating them; the Radix UI, React Aria and other install forms under it are unchanged.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs
