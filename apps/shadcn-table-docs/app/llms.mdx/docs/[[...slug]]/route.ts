@@ -3,6 +3,7 @@ import { getPageMarkdownUrl } from '@/lib/shared';
 import { notFound } from 'next/navigation';
 
 export const revalidate = false;
+export const dynamicParams = false;
 
 export async function GET(
   _req: Request,

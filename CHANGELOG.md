@@ -19,6 +19,10 @@ publishes the section as the GitHub release notes.
 
 - On Cloudflare an address with no page, file, redirect or rewrite gets the site's 404 page from the prerendered files, without loading the server code of Next.js, so a crawler asking for a missing address stays inside the processor time of the free plan (D28). The page and the status 404 do not change.
 
+#### Spec 15 Open paths of the markdown and image routes are closed
+
+- A markdown address (`/docs/<page>.md`, `/llms.mdx/docs/<page>/content.md`) or share image address (`/og/docs/<page>/image.png`) of a page that does not exist answers 404 with the site's 404 page instead of an empty body, and on Cloudflare no longer loads the server code of Next.js (D31). The markdown and share image of every page that exists are unchanged.
+
 ## 1.1.3 - 2026-12-20
 
 ### Docs
