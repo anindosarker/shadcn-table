@@ -15,6 +15,10 @@ publishes the section as the GitHub release notes.
 
 - The two Base UI install commands of the README stand directly under the header block, above the video, so a reader of the repository page sees how to install the table before scrolling (D33). `## Quick start` points to them instead of repeating them; the Radix UI, React Aria and other install forms under it are unchanged.
 
+#### Spec 18 Guide search titles
+
+- The guides Sorting, Column Resizing, Column Grouping and Overflow Tooltip and the Introduction get a `searchTitle`, so their `<title>` holds the words people search, such as `Shadcn Table Sorting: Sortable Columns Guide | shadcn-table` (D33). The four guides also get a new `description` that names their sections in those words. The heading, the sidebar label, the breadcrumb, the share image, the llms output and the body of each page keep `title` and do not change.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs
