@@ -6,6 +6,7 @@ import { DesignSystemProvider } from '@/components/design-system-provider';
 import { ExampleIcons } from '@/components/example-icons';
 import { StarAskProvider } from '@/components/star-ask/site/provider';
 import { SearchDialog } from '@/components/search-dialog';
+import { SitePageChange } from '@/components/page-change/page-change';
 import './global.css';
 import { Inter } from 'next/font/google';
 import { archivo } from '@/lib/fonts';
@@ -89,7 +90,7 @@ export default async function Layout({ children }: LayoutProps<'/'>) {
                     (components/example-icons.tsx). */}
                 <ExampleIcons>
                   <StarAskProvider count={starCount}>
-                    {children}
+                    <SitePageChange>{children}</SitePageChange>
                   </StarAskProvider>
                 </ExampleIcons>
               </DesignSystemProvider>

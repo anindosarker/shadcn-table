@@ -22,6 +22,7 @@ import {
   headerBaseLabel,
   headerBaseMenu,
   liveDemoFilters,
+  pageChangeEnd,
   sectionFrame,
 } from './helpers.mjs';
 
@@ -199,6 +200,7 @@ async function sidebarStateFromHome(page, check) {
       .first()
       .click();
     await home.waitForURL('**/docs/getting-started/introduction');
+    await pageChangeEnd(home);
     const sidebar = home.locator('#nd-sidebar');
     await sidebar.waitFor({ state: 'visible' });
     await home.waitForTimeout(500);
@@ -258,6 +260,7 @@ async function docsCrumb(page, check) {
     await tab
       .waitForURL('**' + DOCS_ENTRY_URL, { timeout: 30000 })
       .catch(() => {});
+    await pageChangeEnd(tab);
     await tab
       .locator('#nd-sidebar a[data-active="true"]')
       .first()

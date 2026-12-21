@@ -34,6 +34,10 @@ publishes the section as the GitHub release notes.
 - About 3 seconds after the first page of a visit is on the screen, the header star fills, a star flies from it into the page and a card asks for a star on GitHub: in the lower right corner of the window from `xl`, at the bottom edge below. "Not now", the close, Escape, "Star on GitHub" or a click on a header star button keep it away in that browser for good. No motion with `prefers-reduced-motion: reduce`, and no flight when the header star is not on the screen. GSAP loads only when the ask starts.
 - New PostHog event `star_ask` with `action` `shown`, `star`, `not_now` or `close`; the star button sends `outbound_clicked` as the GitHub link did.
 
+#### Spec 20 Page change crossfade
+
+- A change of page on the docs site crossfades (D41): the old page fades out over 200 ms while the new one fades in over 250 ms, and with `prefers-reduced-motion: reduce` the new page only fades in. GSAP, until now loaded only when the star ask starts, now also loads when the browser is idle after the first page has loaded.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs
