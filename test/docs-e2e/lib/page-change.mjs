@@ -11,6 +11,9 @@
  *   sidebar get no style. The run leaves nothing, and the new page takes
  *   clicks during it.
  * - Home to docs fades the whole page, from the site frame only.
+ * - Docs to home keeps the copy of the docs page where the page was: the
+ *   top bar, the article and the sidebar in their boxes, the sidebar list at
+ *   its scroll.
  * - Reduced motion makes no copy and fades the new page in.
  * - A heading link changes the hash and runs none.
  *
@@ -110,6 +113,52 @@ const ready = (page) =>
 
 const runs = (page) => page.evaluate(() => window.__pageChange);
 
+/** The parts of the docs layout whose place docs to home compares. */
+const LAYOUT_IDS = ['nd-subnav', 'nd-page', 'nd-sidebar'];
+
+/**
+ * Records in `window.__pageChangePlace` the boxes of `ids` and the scrolls of
+ * the sidebar, before the next click and in the copy when it is added.
+ */
+function recordPlace(ids) {
+  const box = (element) => {
+    if (!element) return null;
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return [left, top, width, height].map(Math.round);
+  };
+  const scrolls = (sidebar) =>
+    sidebar
+      ? [...sidebar.querySelectorAll('*')]
+          .map((element) => element.scrollTop)
+          .filter((top) => top > 0)
+      : [];
+  const place = {
+    before: {
+      boxes: ids.map((id) => box(document.getElementById(id))),
+      scrolls: scrolls(document.getElementById('nd-sidebar')),
+    },
+    copy: null,
+  };
+  window.__pageChangePlace = place;
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (!node.hasAttribute('data-page-change-copy')) continue;
+        const inCopy = (id) =>
+          node.querySelector(`[data-page-change-id="${id}"]`);
+        place.copy = {
+          boxes: ids.map((id) => box(inCopy(id))),
+          scrolls: scrolls(inCopy('nd-sidebar')),
+        };
+        observer.disconnect();
+        return;
+      }
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
 /** What a run left: copies in the DOM and inline styles on the parts. */
 const leftovers = (page) =>
   page.evaluate(() => ({
@@ -119,7 +168,7 @@ const leftovers = (page) =>
         '#nd-page, #nd-toc, [data-toc-popover], body > div.flex-1',
       ),
     ].filter((part) =>
-      ['opacity', 'position', 'pointer-events'].some(
+      ['opacity', 'transition', 'position', 'pointer-events'].some(
         (name) => part.style.getPropertyValue(name) !== '',
       ),
     ).length,
@@ -260,6 +309,33 @@ async function homeToDocs(ctx, origin, check) {
   }
 }
 
+async function docsToHome(ctx, origin, check) {
+  const { tab, ready: isReady } = await openTab(ctx, origin, START);
+  try {
+    await tab.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight / 3);
+      const list = [...document.querySelectorAll('#nd-sidebar *')].find(
+        (element) => element.scrollHeight > element.clientHeight + 100,
+      );
+      if (list) list.scrollTop = 100;
+    });
+    await tab.evaluate(recordPlace, LAYOUT_IDS);
+    await follow(tab, 'a[href="/"]:visible', '/');
+    const place = await tab.evaluate(() => window.__pageChangePlace);
+    const before = JSON.stringify(place.before);
+    check(
+      'page change: docs to home keeps the old page in place',
+      isReady &&
+        place.before.boxes.every((box) => box !== null) &&
+        place.before.scrolls.length > 0 &&
+        JSON.stringify(place.copy) === before,
+      `before=${before} copy=${JSON.stringify(place.copy)}`.slice(0, 300),
+    );
+  } finally {
+    await tab.close();
+  }
+}
+
 async function reducedMotion(page, origin, check) {
   const ctx = await page
     .context()
@@ -298,6 +374,7 @@ const checks = {
     await firstLoad(ctx, origin, check);
     await sidebarLink(ctx, origin, check);
     await homeToDocs(ctx, origin, check);
+    await docsToHome(ctx, origin, check);
     await reducedMotion(page, origin, check);
   },
 };

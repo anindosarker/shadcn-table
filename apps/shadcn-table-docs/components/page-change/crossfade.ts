@@ -1,8 +1,11 @@
 import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 
-/** A copy of one part of the old page and its box on the screen. */
-export type PartCopy = { copy: HTMLElement; box: DOMRect };
+/** An element of a copy and the scroll its original had. */
+type Scroll = { element: Element; top: number; left: number };
+
+/** A copy of one part of the old page, its box on the screen and its scrolls. */
+export type PartCopy = { copy: HTMLElement; box: DOMRect; scrolls: Scroll[] };
 
 type PlayOptions = {
   /** The parts of the new page that fade in. */
@@ -33,6 +36,9 @@ const HOLDER_ATTRIBUTE = 'data-page-change-copy';
 const COPY_ID_ATTRIBUTE = 'data-page-change-id';
 /** An id selector; `\#` is an escaped character of a class name. */
 const ID_SELECTOR = /(?<!\\)#(-?[_a-zA-Z][\w-]*)/g;
+/** An attribute selector on `id`, such as `[id^='props-']`. */
+const ID_ATTRIBUTE = /\[id(?=[\]=~|^$*\s])/g;
+const HAS = ':has(';
 const CLEARED = 'opacity,transition';
 
 let run: Run | null = null;
@@ -49,7 +55,7 @@ export function setUp() {
 export function snapshot(parts: HTMLElement[]): PartCopy[] {
   return parts
     .filter((part) => part.getClientRects().length > 0)
-    .map((part) => ({ copy: copyOf(part), box: part.getBoundingClientRect() }));
+    .map((part) => ({ ...copyOf(part), box: part.getBoundingClientRect() }));
 }
 
 /** Fades the copies out and the new parts in, both from time 0. */
@@ -89,6 +95,19 @@ export function end() {
 
 function copyOf(part: HTMLElement) {
   const copy = part.cloneNode(true) as HTMLElement;
+  const targets = [copy, ...copy.querySelectorAll('*')];
+  const scrolls = [part, ...part.querySelectorAll('*')].flatMap(
+    (source, index): Scroll[] =>
+      source.scrollTop || source.scrollLeft
+        ? [
+            {
+              element: targets[index],
+              top: source.scrollTop,
+              left: source.scrollLeft,
+            },
+          ]
+        : [],
+  );
   for (const element of [copy, ...copy.querySelectorAll('[id]')]) {
     if (!element.id) continue;
     element.setAttribute(COPY_ID_ATTRIBUTE, element.id);
@@ -103,11 +122,11 @@ function copyOf(part: HTMLElement) {
       // A canvas of zero size cannot be drawn.
     }
   });
-  return copy;
+  return { copy, scrolls };
 }
 
 /** Puts a copy where its part was on the screen, under the new page. */
-function hold({ copy, box }: PartCopy, anchor: HTMLElement) {
+function hold({ copy, box, scrolls }: PartCopy, anchor: HTMLElement) {
   const holder = document.createElement('div');
   holder.setAttribute(HOLDER_ATTRIBUTE, '');
   holder.setAttribute('aria-hidden', 'true');
@@ -130,6 +149,18 @@ function hold({ copy, box }: PartCopy, anchor: HTMLElement) {
   });
   Object.assign(copy.style, { width: '100%', height: '100%' });
   holder.append(copy);
+  for (const { element, top, left } of scrolls) {
+    element.scrollTop = top;
+    element.scrollLeft = left;
+  }
+  // A CSS animation starts again in a copy (a toolbar button zooms in): show its end.
+  for (const animation of holder.getAnimations({ subtree: true })) {
+    try {
+      animation.finish();
+    } catch {
+      animation.cancel();
+    }
+  }
   return holder;
 }
 
@@ -141,7 +172,7 @@ function mirrorIdRules() {
   const rules: string[] = [];
   for (const sheet of document.styleSheets) {
     try {
-      collectIdRules(sheet.cssRules, [], rules);
+      rules.push(...idRuleTwins(sheet.cssRules, []));
     } catch {
       // The rules of a stylesheet from another origin cannot be read.
     }
@@ -158,21 +189,104 @@ function mirrorIdRules() {
   }
 }
 
-function collectIdRules(list: CSSRuleList, wrappers: string[], out: string[]) {
-  for (const rule of list) {
-    if (rule instanceof CSSStyleRule) {
-      const selector = rule.selectorText;
-      // `:has(#id)` would match the new page when the copy has the element.
-      if (selector.search(ID_SELECTOR) === -1 || selector.includes(':has(')) {
-        continue;
-      }
-      const mirrored = `${selector.replace(ID_SELECTOR, `[${COPY_ID_ATTRIBUTE}="$1"]`)}{${rule.style.cssText}}`;
-      out.push(
-        wrappers.reduceRight((inner, at) => `${at}{${inner}}`, mirrored),
-      );
-    } else if (rule instanceof CSSGroupingRule) {
+function idRuleTwins(list: CSSRuleList, wrappers: string[]): string[] {
+  return [...list].flatMap((rule) => {
+    if (rule instanceof CSSGroupingRule) {
       const at = rule.cssText.slice(0, rule.cssText.indexOf('{'));
-      collectIdRules(rule.cssRules, [...wrappers, at], out);
+      return idRuleTwins(rule.cssRules, [...wrappers, at]);
     }
+    if (!(rule instanceof CSSStyleRule)) return [];
+    const twins = complexSelectors(rule.selectorText)
+      .map(twinSelector)
+      .filter((selector) => selector !== null);
+    if (twins.length === 0) return [];
+    const twin = `${twins.join(',')}{${rule.style.cssText}}`;
+    return [wrappers.reduceRight((inner, at) => `${at}{${inner}}`, twin)];
+  });
+}
+
+/**
+ * The twin of one complex selector, or `null` when it has no id. An id only
+ * inside `:has()` (`html:has(#nd-notebook-layout)`) puts the twin on the
+ * holder: on `html` it would style the new page while a copy is shown.
+ */
+function twinSelector(selector: string) {
+  const spans = hasSpans(selector);
+  const outside = spans.reduceRight(
+    (text, [start, end]) => text.slice(0, start) + text.slice(end),
+    selector,
+  );
+  if (hasId(outside)) return swapIds(selector);
+  if (!hasId(selector)) return null;
+  return swapIds(
+    spans.reduceRight(
+      (text, [start, end]) =>
+        hasId(selector.slice(start, end))
+          ? `${text.slice(0, start)} [${HOLDER_ATTRIBUTE}]${text.slice(start)}`
+          : text,
+      selector,
+    ),
+  );
+}
+
+const hasId = (selector: string) =>
+  selector.search(ID_SELECTOR) !== -1 || selector.search(ID_ATTRIBUTE) !== -1;
+
+const swapIds = (selector: string) =>
+  selector
+    .replace(ID_SELECTOR, `[${COPY_ID_ATTRIBUTE}="$1"]`)
+    .replace(ID_ATTRIBUTE, `[${COPY_ID_ATTRIBUTE}`);
+
+/** Splits a selector list at its commas outside `( )`. */
+function complexSelectors(list: string) {
+  const selectors: string[] = [];
+  let start = 0;
+  eachCharacter(list, (index, depth) => {
+    if (list[index] !== ',' || depth > 0) return;
+    selectors.push(list.slice(start, index));
+    start = index + 1;
+  });
+  return [...selectors, list.slice(start)].map((selector) => selector.trim());
+}
+
+/** The `:has(...)` parts of a selector, each as its start and its end. */
+function hasSpans(selector: string) {
+  const spans: [number, number][] = [];
+  let open: { start: number; depth: number } | null = null;
+  eachCharacter(selector, (index, depth) => {
+    if (!open && selector.startsWith(HAS, index))
+      open = { start: index, depth };
+    else if (open && selector[index] === ')' && depth === open.depth) {
+      spans.push([open.start, index + 1]);
+      open = null;
+    }
+  });
+  return spans;
+}
+
+/**
+ * Calls `visit` with each character of a selector outside an escape or a
+ * string, and the depth of `( )` it is at; a `(` and its `)` share a depth.
+ */
+function eachCharacter(
+  selector: string,
+  visit: (index: number, depth: number) => void,
+) {
+  let depth = 0;
+  for (let index = 0; index < selector.length; index++) {
+    const character = selector[index];
+    if (character === '\\') {
+      index++;
+      continue;
+    }
+    if (character === '"' || character === "'") {
+      const close = selector.indexOf(character, index + 1);
+      if (close === -1) return;
+      index = close;
+      continue;
+    }
+    if (character === ')') depth--;
+    visit(index, depth);
+    if (character === '(') depth++;
   }
 }
