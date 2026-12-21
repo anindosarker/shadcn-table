@@ -17,6 +17,11 @@ import {
   AskCardV11Button,
 } from '@/components/star-ask/ask-card/v11';
 import { AskCardV12 } from '@/components/star-ask/ask-card/v12';
+import {
+  AskCardV13,
+  AskCardV13Actions,
+  AskCardV13Button,
+} from '@/components/star-ask/ask-card/v13';
 import { HeaderButtonV1 } from '@/components/star-ask/header-button/v1';
 import { HeaderButtonV2 } from '@/components/star-ask/header-button/v2';
 import { HeaderButtonV3 } from '@/components/star-ask/header-button/v3';
@@ -133,6 +138,14 @@ const ASK_CARDS: Variant[] = [
     card: <AskCardV12 />,
     auto: true,
   },
+  {
+    number: 'v13',
+    title: 'Auto: v9 with no word, the star morphs, full header',
+    button: <AskCardV13Button />,
+    card: <AskCardV13 />,
+    actions: <AskCardV13Actions />,
+    auto: true,
+  },
 ];
 
 const SECTIONS = [
@@ -158,7 +171,7 @@ export default async function StarAskPreviewPage() {
               Dev server only. One variant in each row. Replay runs a variant
               again; Reset forgets that its card was closed. A copy in the docs
               piece of a row of &quot;Ask card&quot; v1 to v5 brings up the card
-              of that row; v6 to v12 come up by themselves.
+              of that row; v6 to v13 come up by themselves.
             </p>
           </div>
           <ThemeControls />
