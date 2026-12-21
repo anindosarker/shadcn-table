@@ -40,9 +40,7 @@ function loadCrossfade() {
         crossfade = module;
         document.documentElement.dataset.pageChange = 'ready';
       })
-      .catch(() => {
-        requested = false;
-      });
+      .catch(() => {});
   const whenIdle = () => {
     if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
     else setTimeout(load, 0);
