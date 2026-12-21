@@ -12,6 +12,10 @@ import { AskCardV7 } from '@/components/star-ask/ask-card/v7';
 import { AskCardV8 } from '@/components/star-ask/ask-card/v8';
 import { AskCardV9 } from '@/components/star-ask/ask-card/v9';
 import { AskCardV10Button } from '@/components/star-ask/ask-card/v10';
+import {
+  AskCardV11Actions,
+  AskCardV11Button,
+} from '@/components/star-ask/ask-card/v11';
 import { HeaderButtonV1 } from '@/components/star-ask/header-button/v1';
 import { HeaderButtonV2 } from '@/components/star-ask/header-button/v2';
 import { HeaderButtonV3 } from '@/components/star-ask/header-button/v3';
@@ -28,6 +32,8 @@ type Variant = {
   card?: ReactNode;
   /** The card comes up by itself, with no copy (D35). */
   auto?: boolean;
+  /** More header actions after Discord. */
+  actions?: ReactNode;
 };
 
 const HEADER_BUTTONS: Variant[] = [
@@ -112,6 +118,13 @@ const ASK_CARDS: Variant[] = [
     button: <AskCardV10Button />,
     auto: true,
   },
+  {
+    number: 'v11',
+    title: 'Auto: no word, the star morphs',
+    button: <AskCardV11Button />,
+    actions: <AskCardV11Actions />,
+    auto: true,
+  },
 ];
 
 const SECTIONS = [
@@ -137,7 +150,7 @@ export default async function StarAskPreviewPage() {
               Dev server only. One variant in each row. Replay runs a variant
               again; Reset forgets that its card was closed. A copy in the docs
               piece of a row of &quot;Ask card&quot; v1 to v5 brings up the card
-              of that row; v6 to v10 come up by themselves.
+              of that row; v6 to v11 come up by themselves.
             </p>
           </div>
           <ThemeControls />
@@ -162,6 +175,7 @@ export default async function StarAskPreviewPage() {
                 button={variant.button}
                 card={variant.card}
                 auto={variant.auto}
+                actions={variant.actions}
               />
             ))}
           </section>

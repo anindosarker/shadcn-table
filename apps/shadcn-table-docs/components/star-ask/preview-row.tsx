@@ -42,6 +42,8 @@ type PreviewRowProps = {
   card?: ReactNode;
   /** The card comes up by itself, a few seconds after the row is on the screen (D35). */
   auto?: boolean;
+  /** More header actions after Discord, as on the live header. */
+  actions?: ReactNode;
 };
 
 const USAGE_CODE = `const table = useShadcnTable({ columns, data });
@@ -65,6 +67,7 @@ export function PreviewRow({
   button,
   card,
   auto = false,
+  actions,
 }: PreviewRowProps) {
   const headingId = useId();
   const rowRef = useRef<HTMLElement>(null);
@@ -205,6 +208,7 @@ export function PreviewRow({
               >
                 <DiscordIcon />
               </a>
+              {actions}
             </div>
           </div>
         </div>

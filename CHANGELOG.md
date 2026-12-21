@@ -26,6 +26,7 @@ publishes the section as the GitHub release notes.
 #### Spec 17 Preview page second round
 
 - On the star ask preview page of the docs dev server, Replay runs the motion of every row again and shows a card that was closed, the heading of the row in view sticks to the top of the window, and the ask cards v6 to v10 come up by themselves a few seconds after their row is on the screen; v9 sends the star out of the header's star icon to the card (D35). The live site is unchanged.
+- Ask card v11 of the star ask preview page is v10 with no word "Star" in the header button; once the button has grown into the pill, its star icon morphs into the GitHub mark and back, and its mock header shows the live header's GitHub, Discord and theme pill (D37).
 
 ## 1.1.4 - 2026-12-20
 
