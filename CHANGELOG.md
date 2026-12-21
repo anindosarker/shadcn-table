@@ -28,6 +28,12 @@ publishes the section as the GitHub release notes.
 - On the star ask preview page of the docs dev server, Replay runs the motion of every row again and shows a card that was closed, the heading of the row in view sticks to the top of the window, and the ask cards v6 to v10 come up by themselves a few seconds after their row is on the screen; v9 sends the star out of the header's star icon to the card (D35). The live site is unchanged.
 - Ask card v11 of the star ask preview page is v10 with no word "Star" in the header button; once the button has grown into the pill, its star icon morphs into the GitHub mark and back, and its mock header shows the live header's GitHub, Discord and theme pill (D37).
 
+#### Spec 17 Star ask on the site
+
+- The GitHub link of the docs header and of the home and 404 header is now a star button with the GitHub mark, a star and the star count, read from GitHub at build time (D40). On a home page narrower than `sm` only the star shows.
+- About 3 seconds after the first page of a visit is on the screen, the header star fills, a star flies from it into the page and a card asks for a star on GitHub: in the lower right corner of the window from `xl`, at the bottom edge below. "Not now", the close, Escape, "Star on GitHub" or a click on a header star button keep it away in that browser for good. No motion with `prefers-reduced-motion: reduce`, and no flight when the header star is not on the screen. GSAP loads only when the ask starts.
+- New PostHog event `star_ask` with `action` `shown`, `star`, `not_now` or `close`; the star button sends `outbound_clicked` as the GitHub link did.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs

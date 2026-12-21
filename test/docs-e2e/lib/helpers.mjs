@@ -8,6 +8,14 @@ import {
   BASE_LABELS,
   BASES,
 } from '../../../tools/registry/bases.mjs';
+import { STAR_ASK_KEY } from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
+
+/**
+ * Stores the key of the star ask (spec 17, D40) in every page of `ctx` before
+ * it loads, so that no card comes up over the page checks.
+ */
+export const keepStarAskAway = (ctx) =>
+  ctx.addInitScript((key) => localStorage.setItem(key, '1'), STAR_ASK_KEY);
 
 /** How long a copy button may take to write the clipboard and read "Copied". */
 const COPY_WAIT_MS = 5000;

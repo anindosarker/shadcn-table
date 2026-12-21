@@ -40,12 +40,18 @@
  * - No link to `/docs/examples` (v1.1.x D1): every sitemap page, the home
  *   page and a missing address, fetched as served HTML, link the first
  *   example itself, never the section address that only redirects.
+ * - The star ask (v1.1.x spec 17, D40), on a fresh profile without the key
+ *   every other check stores: the header shows the star button, the card
+ *   comes up by itself on the first docs page, "Not now" closes it and stores
+ *   the key, and after a reload it stays away while the button stays.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { EXAMPLES_URL } from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
 import { MORE_DIR } from '../../../apps/shadcn-table-docs/lib/story-pages.mjs';
+import { DOCS_ENTRY_URL } from '../../../apps/shadcn-table-docs/lib/docs-entry.mjs';
+import { STAR_ASK_KEY } from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
 import { headerVersion } from './getting-started.mjs';
 
 /** The sections of D101, in their order. */
@@ -826,7 +832,66 @@ async function moreExamplesSidebar(page, check) {
   await clearStored();
 }
 
+/** The docs page the star ask check opens; the query keeps the route its own. */
+const STAR_ASK_ROUTE = `${DOCS_ENTRY_URL}?star-ask`;
+
+/** Longer than the 3 seconds of the ask plus its motion. */
+const STAR_ASK_WAIT_MS = 15000;
+
+/** D40: the card on a fresh profile, "Not now", and no card after a reload. */
+async function starAsk(page, check) {
+  const origin = new URL(page.url()).origin;
+  const ctx = await page
+    .context()
+    .browser()
+    .newContext({
+      viewport: { width: 1440, height: 900 },
+      colorScheme: 'dark',
+    });
+  try {
+    const tab = await ctx.newPage();
+    await tab.goto(origin + DOCS_ENTRY_URL, {
+      waitUntil: 'networkidle',
+      timeout: 90000,
+    });
+    const button = tab.locator('#nd-subnav a[aria-label^="Star shadcn-table"]');
+    check('star ask: header star button', (await button.count()) === 1);
+    const card = tab
+      .getByRole('dialog')
+      .filter({ hasText: 'A star on GitHub helps' });
+    const shown = await card
+      .waitFor({ state: 'visible', timeout: STAR_ASK_WAIT_MS })
+      .then(() => true)
+      .catch(() => false);
+    check('star ask: the card comes up by itself', shown);
+    await card
+      .getByRole('button', { name: 'Not now' })
+      .click({ timeout: 5000 })
+      .catch(() => {});
+    const gone = await card
+      .waitFor({ state: 'detached', timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    const stored = await tab.evaluate(
+      (key) => localStorage.getItem(key) !== null,
+      STAR_ASK_KEY,
+    );
+    check('star ask: "Not now" closes it and stores the key', gone && stored);
+    await tab.reload({ waitUntil: 'networkidle', timeout: 90000 });
+    await tab.waitForTimeout(STAR_ASK_WAIT_MS / 2);
+    check(
+      'star ask: no card after a reload, the button stays',
+      (await card.count()) === 0 && (await button.count()) === 1,
+    );
+  } finally {
+    await ctx.close();
+  }
+}
+
 const checks = {
+  [STAR_ASK_ROUTE]: async ({ page, check }) => {
+    await starAsk(page, check);
+  },
   [STORY_ROUTE]: async ({ page, check }) => {
     await servedStoryRow(page, check);
     await servedListLink(page, check);

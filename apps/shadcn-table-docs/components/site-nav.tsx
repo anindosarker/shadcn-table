@@ -5,7 +5,7 @@ import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { SidebarIcon } from 'lucide-react';
 import { useNotebookLayout } from 'fumadocs-ui/layouts/notebook';
 import { BaseSwitch } from '@/components/base-selector';
-import { GitHubIcon } from '@/components/github-icon';
+import { StarButton } from '@/components/star-ask/site/star-button';
 import { DiscordIcon } from '@/components/discord-icon';
 import { cn } from '@/lib/cn';
 import { DISCORD_URL, GITHUB_URL, LIBRARY_VERSION } from '@/lib/layout.shared';
@@ -14,7 +14,7 @@ import { SectionTabs } from '@/components/section-tabs';
 
 /**
  * `slots.header` for the docs layout: the landing page's bar (mono
- * "// shadcn-table" wordmark with the version linking to the GitHub releases, GitHub, the base select and the theme pill),
+ * "// shadcn-table" wordmark with the version linking to the GitHub releases, the star button (D40), the base select and the theme pill),
  * plus the search and sidebar triggers the docs need; the section tabs
  * (components/section-tabs.tsx, L7) are its second row. Keeps
  * fumadocs' `#nd-subnav` id and grid area so the layout and the sticky
@@ -63,16 +63,9 @@ export function SiteNav(props: ComponentProps<'header'>) {
               className="site-nav-icon site-nav-search-sm"
             />
           )}
-          <a
-            href={GITHUB_URL}
-            aria-label="GitHub"
-            className="site-nav-icon site-nav-desktop"
-            onClick={() =>
-              trackOutboundClicked({ target: 'github', surface: 'header' })
-            }
-          >
-            <GitHubIcon />
-          </a>
+          <div className="site-nav-desktop">
+            <StarButton href={GITHUB_URL} surface="header" />
+          </div>
           <a
             href={DISCORD_URL}
             aria-label="Discord"

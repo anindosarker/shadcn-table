@@ -11,6 +11,7 @@ import {
   desktopToolbar,
   example,
   headerLabelsFit,
+  keepStarAskAway,
   phoneToolbar,
   sectionFrame,
 } from './helpers.mjs';
@@ -537,6 +538,7 @@ async function storyCodePanels({ page, check, base }) {
     localStorage.setItem('st-example-mode', 'code');
     if (tab) localStorage.setItem('base', tab);
   }, TAB_VALUES[base]);
+  await keepStarAskAway(ctx);
   const problems = jobs.map(() => undefined);
   const read = async (tab, { route, id, guide }) => {
     await tab.goto(origin + route, {
