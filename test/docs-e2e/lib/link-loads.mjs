@@ -16,7 +16,7 @@
  * opens it like any page, and the cases run in their own tabs.
  */
 
-import { keepStarAskAway } from './helpers.mjs';
+import { keepStarAskAway, pageChangeEnd } from './helpers.mjs';
 
 const ROUTE = '/docs/api/column-options';
 /** A sidebar link of ROUTE's section that is not ROUTE. */
@@ -115,6 +115,7 @@ async function linkLoads({ page, check }) {
     await docs.page
       .waitForURL('**' + SIDEBAR_TARGET, { timeout: 30000 })
       .catch(() => {});
+    await pageChangeEnd(docs.page);
     check(
       `link loads: click on sidebar ${SIDEBAR_TARGET} is a client navigation`,
       new URL(docs.page.url()).pathname === SIDEBAR_TARGET &&
@@ -179,6 +180,7 @@ async function linkLoads({ page, check }) {
     await narrow.page
       .waitForURL('**' + SIDEBAR_TARGET, { timeout: 30000 })
       .catch(() => {});
+    await pageChangeEnd(narrow.page);
     check(
       `link loads: tap on drawer ${SIDEBAR_TARGET} opens it`,
       new URL(narrow.page.url()).pathname === SIDEBAR_TARGET,

@@ -17,6 +17,24 @@ import { STAR_ASK_KEY } from '../../../apps/shadcn-table-docs/components/star-as
 export const keepStarAskAway = (ctx) =>
   ctx.addInitScript((key) => localStorage.setItem(key, '1'), STAR_ASK_KEY);
 
+/** Longer than the crossfade of a page change (spec 20, 250 ms). */
+const PAGE_CHANGE_WAIT_MS = 5000;
+
+/**
+ * Resolves when no page change crossfade runs (spec 20, D41). Called after a
+ * client navigation, before a check reads the new page: during a run a copy
+ * of the old page is in the DOM, and a CSS locator can match its text.
+ */
+export const pageChangeEnd = (page) =>
+  page
+    .waitForFunction(
+      () => document.documentElement.dataset.pageChange !== 'running',
+      null,
+      { timeout: PAGE_CHANGE_WAIT_MS },
+    )
+    .then(() => {})
+    .catch(() => {});
+
 /** How long a copy button may take to write the clipboard and read "Copied". */
 const COPY_WAIT_MS = 5000;
 

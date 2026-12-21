@@ -7,6 +7,7 @@ import { SidebarItem } from '@/components/sidebar-item';
 import { SidebarResizeHandle } from '@/components/sidebar-resize-handle';
 import { SiteNav } from '@/components/site-nav';
 import { IconLibraryProvider } from '@/components/icon-library-selector';
+import { DocsPageChange } from '@/components/page-change/page-change';
 
 export default function Layout({ children }: LayoutProps<'/docs'>) {
   const { nav, ...base } = baseOptions();
@@ -38,7 +39,9 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
       }}
     >
       {/* The install commands of a page share one icon library pick. */}
-      <IconLibraryProvider>{children}</IconLibraryProvider>
+      <IconLibraryProvider>
+        <DocsPageChange>{children}</DocsPageChange>
+      </IconLibraryProvider>
     </DocsTreeLayout>
   );
 }
