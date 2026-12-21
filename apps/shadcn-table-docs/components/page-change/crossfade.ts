@@ -4,8 +4,16 @@ import { CustomEase } from 'gsap/CustomEase';
 /** An element of a copy and the scroll its original had. */
 type Scroll = { element: Element; top: number; left: number };
 
-/** A copy of one part of the old page, its box on the screen and its scrolls. */
-export type PartCopy = { copy: HTMLElement; box: DOMRect; scrolls: Scroll[] };
+/** The custom properties computed on `<html>`, by name. */
+type Tokens = Map<string, string>;
+
+/** A copy of one part of the old page: its box, its scrolls and the tokens of the old page. */
+export type PartCopy = {
+  copy: HTMLElement;
+  box: DOMRect;
+  scrolls: Scroll[];
+  tokens: Tokens;
+};
 
 type PlayOptions = {
   /** The parts of the new page that fade in. */
@@ -53,15 +61,21 @@ export function setUp() {
 
 /** Copies the parts that are on the screen, before React replaces them. */
 export function snapshot(parts: HTMLElement[]): PartCopy[] {
+  const tokens = rootTokens();
   return parts
     .filter((part) => part.getClientRects().length > 0)
-    .map((part) => ({ ...copyOf(part), box: part.getBoundingClientRect() }));
+    .map((part) => ({
+      ...copyOf(part),
+      box: part.getBoundingClientRect(),
+      tokens,
+    }));
 }
 
 /** Fades the copies out and the new parts in, both from time 0. */
 export function play({ parts, copies, anchor }: PlayOptions) {
   end();
-  const holders = copies.map((copy) => hold(copy, anchor));
+  const tokens = copies.length > 0 ? changedTokens(copies[0].tokens) : [];
+  const holders = copies.map((copy) => hold(copy, anchor, tokens));
   document.documentElement.dataset.pageChange = 'running';
   // #nd-toc has a CSS transition on its opacity, which would lag every frame of the tween.
   gsap.set(parts, { transition: 'none' });
@@ -126,7 +140,11 @@ function copyOf(part: HTMLElement) {
 }
 
 /** Puts a copy where its part was on the screen, under the new page. */
-function hold({ copy, box, scrolls }: PartCopy, anchor: HTMLElement) {
+function hold(
+  { copy, box, scrolls }: PartCopy,
+  anchor: HTMLElement,
+  tokens: [string, string][],
+) {
   const holder = document.createElement('div');
   holder.setAttribute(HOLDER_ATTRIBUTE, '');
   holder.setAttribute('aria-hidden', 'true');
@@ -139,6 +157,7 @@ function hold({ copy, box, scrolls }: PartCopy, anchor: HTMLElement) {
     overflow: 'clip',
     pointerEvents: 'none',
   });
+  for (const [name, value] of tokens) holder.style.setProperty(name, value);
   anchor.before(holder);
   const origin = holder.getBoundingClientRect();
   Object.assign(holder.style, {
@@ -162,6 +181,31 @@ function hold({ copy, box, scrolls }: PartCopy, anchor: HTMLElement) {
     }
   }
   return holder;
+}
+
+function rootTokens(): Tokens {
+  const style = getComputedStyle(document.documentElement);
+  const tokens: Tokens = new Map();
+  for (const name of Array.from(style)) {
+    if (name.startsWith('--')) tokens.set(name, style.getPropertyValue(name));
+  }
+  return tokens;
+}
+
+/**
+ * The tokens `<html>` computes differently on the new page (`--font-mono`,
+ * `--code-tok-kw`), with their old values; `initial` for a token only the new page has.
+ */
+function changedTokens(old: Tokens): [string, string][] {
+  const changed: [string, string][] = [];
+  const now = rootTokens();
+  for (const [name, value] of old) {
+    if (now.get(name) !== value) changed.push([name, value]);
+  }
+  for (const name of now.keys()) {
+    if (!old.has(name)) changed.push([name, 'initial']);
+  }
+  return changed;
 }
 
 /**

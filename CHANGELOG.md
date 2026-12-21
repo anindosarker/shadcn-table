@@ -36,7 +36,7 @@ publishes the section as the GitHub release notes.
 
 #### Spec 20 Page change crossfade
 
-- A change of page on the docs site crossfades (D41): the old page fades out over 200 ms while the new one fades in over 250 ms, and with `prefers-reduced-motion: reduce` the new page only fades in. GSAP now loads on every visit, when the browser is idle after the first page has loaded.
+- A change of page on the docs site crossfades (D41): the old page fades out over 200 ms while the new one fades in over 250 ms, and with `prefers-reduced-motion: reduce` the new page only fades in. GSAP, until now loaded only when the star ask starts, now also loads when the browser is idle after the first page has loaded.
 
 ## 1.1.4 - 2026-12-20
 

@@ -13,7 +13,7 @@
  * - Home to docs fades the whole page, from the site frame only.
  * - Docs to home keeps the copy of the docs page where the page was: the
  *   top bar, the article and the sidebar in their boxes, the sidebar list at
- *   its scroll.
+ *   its scroll, the code of the article in the fonts it had.
  * - Reduced motion makes no copy and fades the new page in.
  * - A heading link changes the hash and runs none.
  *
@@ -117,8 +117,9 @@ const runs = (page) => page.evaluate(() => window.__pageChange);
 const LAYOUT_IDS = ['nd-subnav', 'nd-page', 'nd-sidebar'];
 
 /**
- * Records in `window.__pageChangePlace` the boxes of `ids` and the scrolls of
- * the sidebar, before the next click and in the copy when it is added.
+ * Records in `window.__pageChangePlace` the boxes of `ids`, the scrolls of
+ * the sidebar and the fonts of the code in the article, before the next click
+ * and in the copy when it is added.
  */
 function recordPlace(ids) {
   const box = (element) => {
@@ -132,10 +133,18 @@ function recordPlace(ids) {
           .map((element) => element.scrollTop)
           .filter((top) => top > 0)
       : [];
+  const codeFonts = (article) => [
+    ...new Set(
+      [...(article?.querySelectorAll('code, kbd, pre') ?? [])].map(
+        (code) => getComputedStyle(code).fontFamily,
+      ),
+    ),
+  ];
   const place = {
     before: {
       boxes: ids.map((id) => box(document.getElementById(id))),
       scrolls: scrolls(document.getElementById('nd-sidebar')),
+      codeFonts: codeFonts(document.getElementById('nd-page')),
     },
     copy: null,
   };
@@ -150,6 +159,7 @@ function recordPlace(ids) {
         place.copy = {
           boxes: ids.map((id) => box(inCopy(id))),
           scrolls: scrolls(inCopy('nd-sidebar')),
+          codeFonts: codeFonts(inCopy('nd-page')),
         };
         observer.disconnect();
         return;
@@ -328,8 +338,9 @@ async function docsToHome(ctx, origin, check) {
       isReady &&
         place.before.boxes.every((box) => box !== null) &&
         place.before.scrolls.length > 0 &&
+        place.before.codeFonts.length > 0 &&
         JSON.stringify(place.copy) === before,
-      `before=${before} copy=${JSON.stringify(place.copy)}`.slice(0, 300),
+      `before=${before} copy=${JSON.stringify(place.copy)}`.slice(0, 400),
     );
   } finally {
     await tab.close();
