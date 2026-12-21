@@ -4,7 +4,7 @@ import { IntentLink } from '@/components/dev-home/shared/intent-link';
 import { ThemeControls } from '@/components/theme-controls';
 import { BaseSwitch } from '@/components/base-selector';
 import { cn } from '@/lib/cn';
-import { GitHubIcon } from '@/components/dev-home/v2/github-icon';
+import { StarButton } from '@/components/star-ask/site/star-button';
 import { DiscordIcon } from '@/components/discord-icon';
 import { GITHUB_URL } from '@/components/dev-home/v4/nav';
 import { DISCORD_URL, LIBRARY_VERSION } from '@/lib/layout.shared';
@@ -20,14 +20,14 @@ const LINKS = [
 
 /**
  * v4's split bar: slash wordmark, mono links, then the docs site's own
- * controls on the right (GitHub, Discord, theme preset, light/dark), so this page
+ * controls on the right (the star button of D40, Discord, theme preset, light/dark), so this page
  * follows the same theme as the docs. `baseSwitch` adds the site-wide base
  * select before the theme pill, as in the docs bar (the 404 page, D121); the
  * home page's bar goes without it.
  */
 export function Nav({ baseSwitch = false }: { baseSwitch?: boolean }) {
-  // With the base select the bar runs out of room on a phone: GitHub and
-  // Discord step aside below `sm` (the docs bar does the same below `md`).
+  // With the base select the bar runs out of room on a phone: the star
+  // button and Discord step aside below `sm` (the docs bar does the same below `md`).
   const linkClass = cn('v12-gh', baseSwitch && 'max-sm:hidden!');
   return (
     <header className="v4-nav">
@@ -55,16 +55,12 @@ export function Nav({ baseSwitch = false }: { baseSwitch?: boolean }) {
           ))}
         </nav>
         <div className="v4-nav-actions">
-          <a
+          <StarButton
             href={GITHUB_URL}
-            aria-label="GitHub"
-            className={linkClass}
-            onClick={() =>
-              trackOutboundClicked({ target: 'github', surface: 'nav' })
-            }
-          >
-            <GitHubIcon className="size-4" />
-          </a>
+            surface="nav"
+            compact
+            className={cn(baseSwitch && 'max-sm:hidden!')}
+          />
           <a
             href={DISCORD_URL}
             aria-label="Discord"

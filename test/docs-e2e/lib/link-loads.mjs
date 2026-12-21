@@ -16,6 +16,8 @@
  * opens it like any page, and the cases run in their own tabs.
  */
 
+import { keepStarAskAway } from './helpers.mjs';
+
 const ROUTE = '/docs/api/column-options';
 /** A sidebar link of ROUTE's section that is not ROUTE. */
 const SIDEBAR_TARGET = '/docs/api/table-options';
@@ -161,6 +163,7 @@ async function linkLoads({ page, check }) {
     hasTouch: true,
     colorScheme: 'dark',
   });
+  await keepStarAskAway(phone);
   try {
     const narrow = await open(phone, origin, ROUTE);
     await narrow.page.locator('button[aria-label="Open sidebar"]').tap();

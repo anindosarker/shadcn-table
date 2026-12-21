@@ -32,6 +32,7 @@ import { chromium } from 'playwright';
 import { TAB_VALUES } from '../../apps/shadcn-table-docs/lib/base-tabs.mjs';
 import { DEFAULT_BASE } from '../../tools/registry/bases.mjs';
 import { portFor, run as exec, spawnServer } from '../lib/exec.mjs';
+import { keepStarAskAway } from './lib/helpers.mjs';
 
 const CHECKS_DIR = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -161,6 +162,7 @@ export async function checkPages({
         // The base selector reads the fumadocs tab group `base` from storage.
         if (tab) localStorage.setItem('base', tab);
       }, baseTab);
+      await keepStarAskAway(ctx);
       const page = await ctx.newPage();
       const errors = [];
       page.on('console', (m) => {

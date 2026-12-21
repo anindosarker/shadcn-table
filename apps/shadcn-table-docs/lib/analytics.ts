@@ -62,3 +62,8 @@ export const trackOutboundClicked = (p: {
 
 /** The search dialog opened. */
 export const trackSearchUsed = () => capture('search_used');
+
+/** The star ask card came up, or the visitor answered it (spec 17, D40). */
+export const trackStarAsk = (p: {
+  action: 'shown' | 'star' | 'not_now' | 'close';
+}) => capture('star_ask', p);
