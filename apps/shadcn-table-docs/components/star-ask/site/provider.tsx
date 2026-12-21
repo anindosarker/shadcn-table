@@ -71,11 +71,13 @@ export function StarAskProvider({ count, children }: StarAskProviderProps) {
     const fire = () => {
       document.removeEventListener('visibilitychange', onVisibility);
       if (readFlag(STAR_ASK_KEY)) return;
-      void import('@/components/star-ask/site/ask-card').then((module) => {
-        if (cancelled) return;
-        setCard(() => module.StarAskCard);
-        trackStarAsk({ action: 'shown' });
-      });
+      void import('@/components/star-ask/site/ask-card')
+        .then((module) => {
+          if (cancelled) return;
+          setCard(() => module.StarAskCard);
+          trackStarAsk({ action: 'shown' });
+        })
+        .catch(() => {});
     };
     const run = () => {
       since = performance.now();

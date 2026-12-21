@@ -881,7 +881,10 @@ async function starAsk(page, check) {
     await tab.waitForTimeout(STAR_ASK_WAIT_MS / 2);
     check(
       'star ask: no card after a reload, the button stays',
-      (await card.count()) === 0 && (await button.count()) === 1,
+      (await tab
+        .locator('[role="dialog"]')
+        .filter({ hasText: 'A star on GitHub helps' })
+        .count()) === 0 && (await button.count()) === 1,
     );
   } finally {
     await ctx.close();

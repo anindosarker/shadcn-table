@@ -140,7 +140,7 @@ export function StarAskCard({ count, onAnswer }: StarAskCardProps) {
         <span
           ref={flyer}
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 left-0 z-50 text-(--docs-accent) opacity-0"
+          className="pointer-events-none fixed top-0 left-0 z-50 text-(--docs-accent,var(--primary)) opacity-0"
         >
           <StarIcon className="size-5 fill-current" />
         </span>,
@@ -158,7 +158,7 @@ export function StarAskCard({ count, onAnswer }: StarAskCardProps) {
         <div className="flex items-start gap-3">
           <span
             ref={slot}
-            className="mt-0.5 grid shrink-0 place-items-center text-(--docs-accent)"
+            className="mt-0.5 grid shrink-0 place-items-center text-(--docs-accent,var(--primary))"
           >
             <StarIcon className="size-4 fill-current" />
           </span>
