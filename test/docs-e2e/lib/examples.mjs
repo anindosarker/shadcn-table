@@ -11,6 +11,8 @@ import {
   desktopToolbar,
   example,
   headerLabelsFit,
+  keepStarAskAway,
+  pageChangeEnd,
   phoneToolbar,
   sectionFrame,
 } from './helpers.mjs';
@@ -537,6 +539,7 @@ async function storyCodePanels({ page, check, base }) {
     localStorage.setItem('st-example-mode', 'code');
     if (tab) localStorage.setItem('base', tab);
   }, TAB_VALUES[base]);
+  await keepStarAskAway(ctx);
   const problems = jobs.map(() => undefined);
   const read = async (tab, { route, id, guide }) => {
     await tab.goto(origin + route, {
@@ -783,6 +786,7 @@ async function examplesLinks(page, check) {
     await page
       .waitForURL(`**${FIRST_EXAMPLE_URL}`, { timeout: 30000 })
       .catch(() => {});
+    await pageChangeEnd(page);
     await page.waitForTimeout(500);
     check(`${label}: client navigation`, await clientNav(page));
     check(
@@ -809,6 +813,7 @@ async function examplesSectionAddress(page, check) {
   await page.evaluate(() => (window.__stClientNav = true));
   await page.evaluate((url) => history.pushState(null, '', url), EXAMPLES_URL);
   await page.waitForTimeout(1000);
+  await pageChangeEnd(page);
   check(
     `${label}: address kept`,
     new URL(page.url()).pathname === EXAMPLES_URL && (await clientNav(page)),
@@ -924,6 +929,7 @@ const checks = {
     await page
       .waitForURL('**/docs/examples/server-side-pagination', { timeout: 30000 })
       .catch(() => {});
+    await pageChangeEnd(page);
     check(
       'switcher: next goes to server-side-pagination',
       new URL(page.url()).pathname === '/docs/examples/server-side-pagination',

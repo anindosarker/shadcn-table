@@ -6,9 +6,17 @@ import { SITE_HEADERS } from './lib/site-headers.mjs';
 
 const withMDX = createMDX({ agentRules: false });
 
+/** The page extensions createMDX sets when the config names none. */
+const PAGE_EXTENSIONS = ['mdx', 'md', 'jsx', 'js', 'tsx', 'ts'];
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // `page.dev.tsx` is a route of `next dev` only (NEXT_DEV, the dev script):
+  // a production build reads no such page and bundles none of its code.
+  pageExtensions: process.env.NEXT_DEV
+    ? [...PAGE_EXTENSIONS, 'dev.tsx', 'dev.ts']
+    : PAGE_EXTENSIONS,
   // A second `next dev` in the same folder refuses to start (.next/dev/lock).
   // A second dev server uses `PORT=<port> pnpm dev` (own .next-<port>, own
   // tsconfig.<port>.json written by lib/dev-tsconfig.mjs); NEXT_DEV=1, set by

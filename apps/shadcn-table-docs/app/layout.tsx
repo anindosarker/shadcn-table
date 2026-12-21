@@ -4,13 +4,16 @@ import { TooltipProvider } from '@/components/ui-radix/tooltip';
 import { PostHogProvider } from '@/components/posthog-provider';
 import { DesignSystemProvider } from '@/components/design-system-provider';
 import { ExampleIcons } from '@/components/example-icons';
+import { StarAskProvider } from '@/components/star-ask/site/provider';
 import { SearchDialog } from '@/components/search-dialog';
+import { SitePageChange } from '@/components/page-change/page-change';
 import './global.css';
 import { Inter } from 'next/font/google';
 import { archivo } from '@/lib/fonts';
 import { designSystemScript } from '@/lib/design-system/config';
 import { designSystemFontVariables } from '@/lib/design-system/fonts';
 import { SIDEBAR_STATE_SCRIPT } from '@/lib/sidebar-state';
+import { getStarCount } from '@/lib/github-stars';
 import { siteDescription, siteName, siteUrl } from '@/lib/shared';
 
 /** The home page title: the brand first, then the category words (D73). */
@@ -41,7 +44,8 @@ const inter = Inter({
 /** Search-match highlight; see the note in app/global.css (Lightning CSS rejects ::highlight()). */
 const searchHighlightStyle = `::highlight(fd-search){color:var(--color-fd-primary);text-decoration-line:underline}`;
 
-export default function Layout({ children }: LayoutProps<'/'>) {
+export default async function Layout({ children }: LayoutProps<'/'>) {
+  const starCount = await getStarCount();
   return (
     <html
       lang="en"
@@ -84,7 +88,11 @@ export default function Layout({ children }: LayoutProps<'/'>) {
                 {/* The Icon Library pick for every example table, one
                     ST_DefaultsProvider per base copy
                     (components/example-icons.tsx). */}
-                <ExampleIcons>{children}</ExampleIcons>
+                <ExampleIcons>
+                  <StarAskProvider count={starCount}>
+                    <SitePageChange>{children}</SitePageChange>
+                  </StarAskProvider>
+                </ExampleIcons>
               </DesignSystemProvider>
             </TooltipProvider>
           </PostHogProvider>
