@@ -15,6 +15,10 @@ export type StarAskRow = {
   replays: number;
   /** The localStorage key of the variant, removed by Reset. */
   storageKey: string;
+  /** The last open came from Replay, which shows a card the visitor closed before. */
+  forced: boolean;
+  /** The action area of the row's header, where the star button sits. */
+  header: HTMLElement | null;
 };
 
 /** The repository the star buttons open. */
@@ -96,6 +100,11 @@ export const useAttention = <T extends Element>() => {
     const node = ref.current;
     if (!node) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // A Replay runs at once; waiting for the observer again left it idle.
+    if (replays > 0) {
+      timer = setTimeout(() => setActive(true), 0);
+      return () => clearTimeout(timer);
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
@@ -118,11 +127,12 @@ export const useAttention = <T extends Element>() => {
 };
 
 /**
- * The ask card state: open from the first copy of the row until the visitor
- * closes it or clicks the star; a stored flag keeps it closed after a reload.
+ * The ask card state: open from the first copy (or the row's own timer) until
+ * the visitor closes it or clicks the star; a stored flag keeps it closed
+ * after a reload, and a Replay shows it again.
  */
 export const useAskCard = () => {
-  const { copies, storageKey } = useStarAskRow();
+  const { copies, forced, storageKey } = useStarAskRow();
   const [closed, setClosed] = useState(false);
 
   const dismiss = () => {
@@ -132,7 +142,7 @@ export const useAskCard = () => {
 
   // A copy happens in the browser only, so the server never reads storage.
   return {
-    open: copies > 0 && !closed && !readFlag(storageKey),
+    open: copies > 0 && !closed && (forced || !readFlag(storageKey)),
     dismiss,
   };
 };

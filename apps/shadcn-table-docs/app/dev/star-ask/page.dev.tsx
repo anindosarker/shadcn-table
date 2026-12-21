@@ -7,6 +7,11 @@ import { AskCardV2 } from '@/components/star-ask/ask-card/v2';
 import { AskCardV3 } from '@/components/star-ask/ask-card/v3';
 import { AskCardV4 } from '@/components/star-ask/ask-card/v4';
 import { AskCardV5Button } from '@/components/star-ask/ask-card/v5';
+import { AskCardV6 } from '@/components/star-ask/ask-card/v6';
+import { AskCardV7 } from '@/components/star-ask/ask-card/v7';
+import { AskCardV8 } from '@/components/star-ask/ask-card/v8';
+import { AskCardV9 } from '@/components/star-ask/ask-card/v9';
+import { AskCardV10Button } from '@/components/star-ask/ask-card/v10';
 import { HeaderButtonV1 } from '@/components/star-ask/header-button/v1';
 import { HeaderButtonV2 } from '@/components/star-ask/header-button/v2';
 import { HeaderButtonV3 } from '@/components/star-ask/header-button/v3';
@@ -21,6 +26,8 @@ type Variant = {
   title: string;
   button: ReactNode;
   card?: ReactNode;
+  /** The card comes up by itself, with no copy (D35). */
+  auto?: boolean;
 };
 
 const HEADER_BUTTONS: Variant[] = [
@@ -71,6 +78,40 @@ const ASK_CARDS: Variant[] = [
     title: 'No card, the header button asks',
     button: <AskCardV5Button />,
   },
+  {
+    number: 'v6',
+    title: 'Auto: plain card',
+    button: <HeaderButtonV2 />,
+    card: <AskCardV6 />,
+    auto: true,
+  },
+  {
+    number: 'v7',
+    title: 'Auto: card with star',
+    button: <HeaderButtonV2 />,
+    card: <AskCardV7 />,
+    auto: true,
+  },
+  {
+    number: 'v8',
+    title: 'Auto: GSAP words write in',
+    button: <HeaderButtonV2 />,
+    card: <AskCardV8 />,
+    auto: true,
+  },
+  {
+    number: 'v9',
+    title: 'Auto: GSAP star flies into the card',
+    button: <HeaderButtonV2 />,
+    card: <AskCardV9 />,
+    auto: true,
+  },
+  {
+    number: 'v10',
+    title: 'Auto: no card, the header button asks',
+    button: <AskCardV10Button />,
+    auto: true,
+  },
 ];
 
 const SECTIONS = [
@@ -95,8 +136,8 @@ export default async function StarAskPreviewPage() {
             <p className="m-0 max-w-prose text-sm text-fd-muted-foreground">
               Dev server only. One variant in each row. Replay runs a variant
               again; Reset forgets that its card was closed. A copy in the docs
-              piece of a row of &quot;Ask card&quot; brings up the card of that
-              row.
+              piece of a row of &quot;Ask card&quot; v1 to v5 brings up the card
+              of that row; v6 to v10 come up by themselves.
             </p>
           </div>
           <ThemeControls />
@@ -113,12 +154,14 @@ export default async function StarAskPreviewPage() {
             {section.variants.map((variant) => (
               <PreviewRow
                 key={variant.number}
+                section={section.title}
                 number={variant.number}
                 title={variant.title}
                 storageKey={`star-ask:${section.id}:${variant.number}`}
                 count={count}
                 button={variant.button}
                 card={variant.card}
+                auto={variant.auto}
               />
             ))}
           </section>

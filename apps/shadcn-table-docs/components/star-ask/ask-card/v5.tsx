@@ -22,12 +22,12 @@ const ASK_MS = 6000;
  * "Star 82". The flag is stored when it asks, so it asks one time.
  */
 export function AskCardV5Button() {
-  const { count, copies, storageKey } = useStarAskRow();
+  const { count, copies, forced, storageKey } = useStarAskRow();
   const [asking, setAsking] = useState(false);
   const firstCopy = copies > 0;
 
   useEffect(() => {
-    if (!firstCopy || readFlag(storageKey)) return;
+    if (!firstCopy || (!forced && readFlag(storageKey))) return;
     writeFlag(storageKey);
     const start = setTimeout(() => setAsking(true), 0);
     const stop = setTimeout(() => setAsking(false), ASK_MS);
@@ -35,7 +35,7 @@ export function AskCardV5Button() {
       clearTimeout(start);
       clearTimeout(stop);
     };
-  }, [firstCopy, storageKey]);
+  }, [firstCopy, forced, storageKey]);
 
   return (
     <Button

@@ -23,6 +23,10 @@ publishes the section as the GitHub release notes.
 
 - A preview page at `/dev/star-ask` shows the variants of a GitHub star button for the header and of a card that asks for a star after a copy (D32). It exists on the local dev server only (`pnpm dev`); no production build holds it, and the live site is unchanged.
 
+#### Spec 17 Preview page second round
+
+- On the star ask preview page of the docs dev server, Replay runs the motion of every row again and shows a card that was closed, the heading of the row in view sticks to the top of the window, and the ask cards v6 to v10 come up by themselves a few seconds after their row is on the screen; v9 sends the star out of the header's star icon to the card (D35). The live site is unchanged.
+
 ## 1.1.4 - 2026-12-20
 
 ### Docs

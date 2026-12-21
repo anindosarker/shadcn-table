@@ -1,6 +1,13 @@
 'use client';
 
-import { useId, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { RotateCcwIcon, PlayIcon } from 'lucide-react';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 import {
@@ -20,6 +27,8 @@ import {
 } from '@/components/star-ask/shared';
 
 type PreviewRowProps = {
+  /** The section the variant is in, shown in its sticky heading. */
+  section: string;
   /** The number of the variant in its section: `v1`, `v2`, ... */
   number: string;
   /** What the variant is or does. */
@@ -31,11 +40,16 @@ type PreviewRowProps = {
   button: ReactNode;
   /** The ask card of the variant, beside the docs piece. */
   card?: ReactNode;
+  /** The card comes up by itself, a few seconds after the row is on the screen (D35). */
+  auto?: boolean;
 };
 
 const USAGE_CODE = `const table = useShadcnTable({ columns, data });
 
 return <ShadcnTable table={table} />;`;
+
+/** Seconds an auto row waits once it is on the screen; it stands for the open of a page. */
+const AUTO_DELAY_S = 3;
 
 /**
  * One variant: its numbered heading with Replay and Reset, a header row made
@@ -43,20 +57,26 @@ return <ShadcnTable table={table} />;`;
  * variant through the row context.
  */
 export function PreviewRow({
+  section,
   number,
   title,
   storageKey,
   count,
   button,
   card,
+  auto = false,
 }: PreviewRowProps) {
   const headingId = useId();
+  const rowRef = useRef<HTMLElement>(null);
+  const [header, setHeader] = useState<HTMLElement | null>(null);
   const [run, setRun] = useState(0);
   const [replays, setReplays] = useState(0);
   const [copies, setCopies] = useState(0);
   const [source, setSource] = useState<HTMLElement | null>(null);
+  const [forced, setForced] = useState(false);
 
   const copied = (from: HTMLElement) => {
+    setForced(false);
     setSource(from);
     setCopies((n) => n + 1);
   };
@@ -73,28 +93,67 @@ export function PreviewRow({
     if (copy) copied(copy);
   };
 
+  useEffect(() => {
+    const node = rowRef.current;
+    if (!auto || !node) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        timer = setTimeout(
+          () => setCopies((n) => Math.max(n, 1)),
+          AUTO_DELAY_S * 1000,
+        );
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [auto, run]);
+
   const replay = () => {
     setReplays((n) => n + 1);
     setRun((n) => n + 1);
+    if (card || auto) {
+      setForced(true);
+      setCopies((n) => n + 1);
+    }
   };
 
   const reset = () => {
     removeFlag(storageKey);
     setCopies(0);
     setSource(null);
+    setForced(false);
     setReplays(0);
     setRun((n) => n + 1);
   };
 
-  const row: StarAskRow = { count, copies, source, replays, storageKey };
+  const row: StarAskRow = {
+    count,
+    copies,
+    source,
+    replays,
+    storageKey,
+    forced,
+    header,
+  };
 
   return (
     <section
+      ref={rowRef}
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 border-t border-dashed py-8"
+      className="flex flex-col gap-4 border-t border-dashed pb-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b bg-fd-background py-3">
         <h3 id={headingId} className="m-0 text-base font-semibold">
+          <span className="font-normal text-fd-muted-foreground">
+            {section} ·{' '}
+          </span>
           <span className="font-mono text-(--docs-accent)">{number}</span>{' '}
           {title}
         </h3>
@@ -129,7 +188,7 @@ export function PreviewRow({
             <div className="hidden min-w-0 justify-center [grid-area:search] lg:flex">
               <FullSearchTrigger hideIfDisabled className="site-nav-search" />
             </div>
-            <div className="site-nav-actions">
+            <div ref={setHeader} className="site-nav-actions">
               <SearchTrigger
                 hideIfDisabled
                 className="site-nav-icon site-nav-search-sm"
