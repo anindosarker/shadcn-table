@@ -3,14 +3,12 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { gsap } from 'gsap';
-import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { StarIcon, XIcon } from 'lucide-react';
 import { GitHubIcon } from '@/components/github-icon';
 import { Button } from '@/components/ui-radix/button';
 import {
   ASK_TEXT,
-  GITHUB_PATH,
   MOTION_OK,
   STAR_PATH,
   STAR_URL,
@@ -27,7 +25,7 @@ type Point = { x: number; y: number };
 /** Pixels every point of the flight keeps from the window's edges. */
 const EDGE_PX = 12;
 
-gsap.registerPlugin(MorphSVGPlugin, MotionPathPlugin);
+gsap.registerPlugin(MotionPathPlugin);
 
 const clamp = ({ x, y }: Point): Point => ({
   x: gsap.utils.clamp(EDGE_PX, window.innerWidth - EDGE_PX, x),
@@ -35,8 +33,8 @@ const clamp = ({ x, y }: Point): Point => ({
 });
 
 /**
- * v13 in one timeline: the header star morphs into the GitHub mark and back
- * first, then a star leaves that icon with no rise, arches down and left into
+ * v13 in one timeline: the header star fills from its outline and empties
+ * again first, then a star leaves that icon with no rise, arches down and left into
  * the page inside the window, and the card of v4 opens where it lands.
  */
 export function AskCardV14() {
@@ -80,16 +78,17 @@ export function AskCardV14() {
         .set(target, { autoAlpha: 0 });
       if (mark) {
         tl.to(mark, {
-          morphSVG: GITHUB_PATH,
-          attr: { 'fill-opacity': 1, 'stroke-width': 0 },
+          attr: { 'fill-opacity': 1 },
+          scale: 1.3,
+          transformOrigin: '50% 50%',
           duration: 0.6,
           ease: 'power2.inOut',
         })
           .to(
             mark,
             {
-              morphSVG: STAR_PATH,
-              attr: { 'fill-opacity': 0, 'stroke-width': 2 },
+              attr: { 'fill-opacity': 0 },
+              scale: 1,
               duration: 0.6,
               ease: 'power2.inOut',
             },
@@ -200,7 +199,7 @@ export function AskCardV14() {
 
 /**
  * The header button of v14, with no word "Star": the GitHub mark, a star and
- * the count. The card's timeline morphs the star.
+ * the count. The card's timeline fills and empties the star.
  */
 export function AskCardV14Button() {
   const { count } = useStarAskRow();
