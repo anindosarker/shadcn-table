@@ -7,7 +7,7 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
-## Unreleased
+## 1.1.5 - 2026-12-21
 
 ### Docs
 
