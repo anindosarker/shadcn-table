@@ -12,6 +12,7 @@ import {
   MOTION_OK,
   STAR_URL,
   formatCount,
+  starLabel,
   useAskCard,
   useStarAskRow,
 } from '@/components/star-ask/shared';
@@ -189,5 +190,26 @@ export function AskCardV12() {
         </div>
       </div>
     </>
+  );
+}
+
+/** The header button of v12, with no word "Star": the GitHub mark, a star and the count. */
+export function AskCardV12Button() {
+  const { count } = useStarAskRow();
+  return (
+    <Button asChild variant="outline" size="sm" className="rounded-full">
+      <a
+        href={STAR_URL}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={starLabel(count)}
+      >
+        <GitHubIcon className="size-4" />
+        <span className="flex items-center gap-1 border-l ps-2 tabular-nums text-muted-foreground">
+          <StarIcon className="size-3.5" />
+          {formatCount(count)}
+        </span>
+      </a>
+    </Button>
   );
 }

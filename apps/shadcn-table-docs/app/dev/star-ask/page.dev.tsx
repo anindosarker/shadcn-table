@@ -16,7 +16,10 @@ import {
   AskCardV11Actions,
   AskCardV11Button,
 } from '@/components/star-ask/ask-card/v11';
-import { AskCardV12 } from '@/components/star-ask/ask-card/v12';
+import {
+  AskCardV12,
+  AskCardV12Button,
+} from '@/components/star-ask/ask-card/v12';
 import {
   AskCardV13,
   AskCardV13Actions,
@@ -134,7 +137,7 @@ const ASK_CARDS: Variant[] = [
   {
     number: 'v12',
     title: 'Auto: the star flies down into the card',
-    button: <HeaderButtonV2 />,
+    button: <AskCardV12Button />,
     card: <AskCardV12 />,
     auto: true,
   },
