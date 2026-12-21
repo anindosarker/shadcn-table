@@ -36,7 +36,7 @@ publishes the section as the GitHub release notes.
 
 #### Spec 20 Page change crossfade
 
-- A change of page on the docs site crossfades, as in the owner's web template (D41): a copy of the old page fades out over 200 ms while the new page fades in over 250 ms, on one GSAP timeline. Between two docs pages only the article and its table of contents fade, and the top bar and the sidebar stay; between the home page and a docs page the whole page fades. With `prefers-reduced-motion: reduce` the new page only fades in. A first load, a reload and a jump inside a page show no fade, and no click waits for it. GSAP, until now loaded only when the star ask starts, now loads on every visit, after the load event of the first page when the browser is idle; the first load of a page still holds none.
+- A change of page on the docs site crossfades (D41): the old page fades out over 200 ms while the new one fades in over 250 ms, and with `prefers-reduced-motion: reduce` the new page only fades in. GSAP now loads on every visit, when the browser is idle after the first page has loaded.
 
 ## 1.1.4 - 2026-12-20
 
