@@ -44,6 +44,11 @@
  *   every other check stores: the header shows the star button, the card
  *   comes up by itself on the first docs page, "Not now" closes it and stores
  *   the key, and after a reload it stays away while the button stays.
+ * - The live star count (v1.1.x spec 21, D46), on the same fresh profile with
+ *   GitHub answered by a route of the test: the button, its label and the
+ *   card show the count of the route, and a reload sends no second request.
+ *   On another fresh profile whose route aborts the read, the button keeps
+ *   the count of the served HTML and the page throws no error.
  */
 
 import fs from 'node:fs';
@@ -51,7 +56,10 @@ import path from 'node:path';
 import { EXAMPLES_URL } from '../../../apps/shadcn-table-docs/lib/examples-entry.mjs';
 import { MORE_DIR } from '../../../apps/shadcn-table-docs/lib/story-pages.mjs';
 import { DOCS_ENTRY_URL } from '../../../apps/shadcn-table-docs/lib/docs-entry.mjs';
-import { STAR_ASK_KEY } from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
+import {
+  STAR_ASK_KEY,
+  STAR_COUNT_KEY,
+} from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
 import { headerVersion } from './getting-started.mjs';
 
 /** The sections of D101, in their order. */
@@ -838,24 +846,67 @@ const STAR_ASK_ROUTE = `${DOCS_ENTRY_URL}?star-ask`;
 /** Longer than the 3 seconds of the ask plus its motion. */
 const STAR_ASK_WAIT_MS = 15000;
 
-/** D40: the card on a fresh profile, "Not now", and no card after a reload. */
-async function starAsk(page, check) {
-  const origin = new URL(page.url()).origin;
-  const ctx = await page
+/** The GitHub read of components/star-ask/site/live-count.ts. */
+const GITHUB_API = 'https://api.github.com/**';
+
+/** A star count no build has, answered by the route of the test. */
+const ROUTE_STAR_COUNT = 4321;
+
+/** ROUTE_STAR_COUNT as the button shows it. */
+const ROUTE_STAR_TEXT = '4.3K';
+
+const STAR_BUTTON = '#nd-subnav a[aria-label^="Star shadcn-table"]';
+
+/** The count the star button's label names, in served HTML or the DOM. */
+const labelCount = (label) =>
+  /Star shadcn-table on GitHub, (\S+) stars/.exec(label ?? '')?.[1];
+
+/** A fresh profile of the browser of `page`, as a first visit. */
+const freshContext = (page) =>
+  page
     .context()
     .browser()
     .newContext({
       viewport: { width: 1440, height: 900 },
       colorScheme: 'dark',
     });
+
+/**
+ * D40: the card on a fresh profile, "Not now", and no card after a reload.
+ * D46: the count GitHub answers, here the route's, in the button and card.
+ */
+async function starAsk(page, check) {
+  const origin = new URL(page.url()).origin;
+  const ctx = await freshContext(page);
+  let reads = 0;
+  await ctx.route(GITHUB_API, (route) => {
+    reads += 1;
+    return route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: 'application/json',
+      body: JSON.stringify({ stargazers_count: ROUTE_STAR_COUNT }),
+    });
+  });
   try {
     const tab = await ctx.newPage();
     await tab.goto(origin + DOCS_ENTRY_URL, {
       waitUntil: 'networkidle',
       timeout: 90000,
     });
-    const button = tab.locator('#nd-subnav a[aria-label^="Star shadcn-table"]');
+    const button = tab.locator(STAR_BUTTON);
     check('star ask: header star button', (await button.count()) === 1);
+    const shows = await button
+      .filter({ hasText: ROUTE_STAR_TEXT })
+      .waitFor({ timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    const label = await button.getAttribute('aria-label').catch(() => null);
+    check(
+      'star count: the header shows the count GitHub answers',
+      shows && labelCount(label) === ROUTE_STAR_TEXT,
+      `label=${label}`,
+    );
     const card = tab
       .getByRole('dialog')
       .filter({ hasText: 'A star on GitHub helps' });
@@ -864,6 +915,10 @@ async function starAsk(page, check) {
       .then(() => true)
       .catch(() => false);
     check('star ask: the card comes up by itself', shown);
+    check(
+      'star count: the card shows the same count',
+      shown && (await card.innerText()).includes(ROUTE_STAR_TEXT),
+    );
     await card
       .getByRole('button', { name: 'Not now' })
       .click({ timeout: 5000 })
@@ -886,6 +941,54 @@ async function starAsk(page, check) {
         .filter({ hasText: 'A star on GitHub helps' })
         .count()) === 0 && (await button.count()) === 1,
     );
+    check('star count: one request an hour', reads === 1, `reads=${reads}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** D46: a read GitHub never answers leaves the count of the served HTML. */
+async function starCountFailedRead(page, check) {
+  const origin = new URL(page.url()).origin;
+  const ctx = await freshContext(page);
+  await ctx.addInitScript(
+    (key) => localStorage.setItem(key, '1'),
+    STAR_ASK_KEY,
+  );
+  let reads = 0;
+  await ctx.route(GITHUB_API, (route) => {
+    reads += 1;
+    return route.abort();
+  });
+  try {
+    const tab = await ctx.newPage();
+    const errors = [];
+    tab.on('pageerror', (e) => errors.push(e.message));
+    const res = await tab.goto(origin + DOCS_ENTRY_URL, {
+      waitUntil: 'networkidle',
+      timeout: 90000,
+    });
+    const served = labelCount(await res?.text());
+    const kept = await tab
+      .waitForFunction(
+        (key) => localStorage.getItem(key) !== null,
+        STAR_COUNT_KEY,
+        { timeout: 5000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    const shown = labelCount(
+      await tab.locator(STAR_BUTTON).getAttribute('aria-label'),
+    );
+    check(
+      'star count: a failed read keeps the count of the build',
+      reads === 1 &&
+        kept &&
+        served !== undefined &&
+        shown === served &&
+        errors.length === 0,
+      `reads=${reads} served=${served} shown=${shown} errors=${errors.join(' || ').slice(0, 160)}`,
+    );
   } finally {
     await ctx.close();
   }
@@ -894,6 +997,7 @@ async function starAsk(page, check) {
 const checks = {
   [STAR_ASK_ROUTE]: async ({ page, check }) => {
     await starAsk(page, check);
+    await starCountFailedRead(page, check);
   },
   [STORY_ROUTE]: async ({ page, check }) => {
     await servedStoryRow(page, check);

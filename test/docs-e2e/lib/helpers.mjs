@@ -8,14 +8,25 @@ import {
   BASE_LABELS,
   BASES,
 } from '../../../tools/registry/bases.mjs';
-import { STAR_ASK_KEY } from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
+import {
+  STAR_ASK_KEY,
+  STAR_COUNT_KEY,
+} from '../../../apps/shadcn-table-docs/components/star-ask/site/storage-key.mjs';
 
 /**
  * Stores the key of the star ask (spec 17, D40) in every page of `ctx` before
- * it loads, so that no card comes up over the page checks.
+ * it loads, so that no card comes up over the page checks, and a kept star
+ * count read now with no count (spec 21, D46), so that no page asks GitHub
+ * and the button keeps the count of the build.
  */
 export const keepStarAskAway = (ctx) =>
-  ctx.addInitScript((key) => localStorage.setItem(key, '1'), STAR_ASK_KEY);
+  ctx.addInitScript(
+    ([askKey, countKey]) => {
+      localStorage.setItem(askKey, '1');
+      localStorage.setItem(countKey, JSON.stringify({ at: Date.now() }));
+    },
+    [STAR_ASK_KEY, STAR_COUNT_KEY],
+  );
 
 /** Longer than the crossfade of a page change (spec 20, 250 ms). */
 const PAGE_CHANGE_WAIT_MS = 5000;

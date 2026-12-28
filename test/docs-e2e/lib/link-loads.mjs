@@ -55,6 +55,9 @@ async function open(ctx, origin, route) {
   await page.mouse.move(0, 0);
   await page.goto(origin + route, { waitUntil: 'networkidle', timeout: 90000 });
   const quiet = async () => {
+    // the window starts at the call: with a route on the context, the request
+    // of a hover or focus reaches Node after the action resolves
+    last = Date.now();
     const end = Date.now() + 20000;
     while (Date.now() < end) {
       if (inflight === 0 && Date.now() - last >= QUIET_MS) return;
