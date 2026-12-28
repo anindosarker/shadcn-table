@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { readFlag, writeFlag } from '@/components/star-ask/shared';
+import { readLiveStarCount } from '@/components/star-ask/site/live-count';
 import { STAR_ASK_KEY } from '@/components/star-ask/site/storage-key.mjs';
 import { trackStarAsk } from '@/lib/analytics';
 
@@ -25,7 +26,7 @@ export type StarAskCardProps = {
 };
 
 type StarAsk = {
-  /** The star count of the repository, read on the server at build. */
+  /** The star count: the count of the build, then the one GitHub has now (D46). */
   count: number;
   /** Stores the key and closes the card: the visitor went to the repository. */
   dismiss: () => void;
@@ -54,13 +55,27 @@ const isPreviewPath = (pathname: string) =>
  * visitor closed it or clicked a star button before. In the root layout, so
  * a change of page neither restarts the wait nor closes the card.
  */
-export function StarAskProvider({ count, children }: StarAskProviderProps) {
+export function StarAskProvider({
+  count: buildCount,
+  children,
+}: StarAskProviderProps) {
   const preview = isPreviewPath(usePathname());
+  const [count, setCount] = useState(buildCount);
   const [Card, setCard] = useState<ComponentType<StarAskCardProps> | null>(
     null,
   );
   const [closed, setClosed] = useState(false);
   const started = Card !== null;
+
+  useEffect(() => {
+    let active = true;
+    void readLiveStarCount().then((live) => {
+      if (active && live !== undefined) setCount(live);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (preview || started || closed || readFlag(STAR_ASK_KEY)) return;

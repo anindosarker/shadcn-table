@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Docs
+
+#### Spec 21 Live star count
+
+- The star count of the docs site's header star button, its accessible name and the ask card is the count GitHub has at the time of the visit (D46): the page still holds the count of the build, then the browser reads the count from GitHub and keeps it for one hour, so a visitor sends at most one request an hour. A read that fails leaves the count on the screen.
+
 ## 1.1.5 - 2026-12-21
 
 ### Docs
