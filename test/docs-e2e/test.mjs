@@ -127,6 +127,7 @@ export async function checkPages({
   const pages = routes.length ? routes : Object.keys(PAGE_CHECKS);
   if (!pages.length) return { results: ['FAIL no pages to check'], pages };
   const byPage = pages.map(() => []);
+  let githubReads = 0;
   const browser = await chromium.launch();
   let next = 0;
   const worker = async () => {
@@ -164,6 +165,10 @@ export async function checkPages({
         if (tab) localStorage.setItem('base', tab);
       }, baseTab);
       await keepStarAskAway(ctx);
+      await ctx.route('https://api.github.com/**', (r) => {
+        githubReads += 1;
+        return r.abort();
+      });
       const page = await ctx.newPage();
       const errors = [];
       page.on('console', (m) => {
@@ -223,7 +228,11 @@ export async function checkPages({
   } finally {
     await browser.close();
   }
-  return { results: byPage.flat(), pages };
+  const results = byPage.flat();
+  results.push(
+    `${githubReads === 0 ? 'PASS' : 'FAIL'} star count: the page contexts sent no request to GitHub reads=${githubReads}`,
+  );
+  return { results, pages };
 }
 
 const option = (flags, name, fallback) => {
