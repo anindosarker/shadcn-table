@@ -539,6 +539,92 @@ RowPinningStickyDefaultEnabled.play = async ({
   });
 };
 
+const fewRows = data.slice(0, 3);
+
+const pinnedBodyModes = ['top', 'bottom', 'top-and-bottom'] as const;
+
+export const EveryRowPinned = () => {
+  const [mode, setMode] =
+    useState<(typeof pinnedBodyModes)[number]>('top-and-bottom');
+  return (
+    <ShadcnTable
+      key={mode}
+      columns={columns}
+      data={fewRows}
+      enablePagination={false}
+      enableRowPinning
+      renderTopToolbarCustomActions={() => (
+        <div className="flex gap-2">
+          {pinnedBodyModes.map((pinnedBodyMode) => (
+            <Button
+              key={pinnedBodyMode}
+              onClick={() => setMode(pinnedBodyMode)}
+              variant={pinnedBodyMode === mode ? 'default' : 'outline'}
+            >
+              {pinnedBodyMode}
+            </Button>
+          ))}
+        </div>
+      )}
+      rowPinningDisplayMode={mode}
+    />
+  );
+};
+
+const expectNoEmptyMessage = (canvasElement: HTMLElement) =>
+  expect(
+    within(canvasElement).queryByText(/No records to display|No results found/)
+      ?.textContent,
+  ).toBeUndefined();
+
+/** Each row starts where the row above it ends. */
+const expectNoGapBetweenRows = (canvasElement: HTMLElement) =>
+  bodyRows(canvasElement).reduce((above, row) => {
+    expect(
+      Math.abs(
+        row.getBoundingClientRect().top - above.getBoundingClientRect().bottom,
+      ),
+    ).toBeLessThanOrEqual(1);
+    return row;
+  });
+
+EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
+  const pinnedRows = () =>
+    canvasElement.querySelectorAll('tbody tr[data-pinned]');
+  const unpinnedRow = (index: number) =>
+    bodyRows(canvasElement).find(
+      (row) =>
+        !row.hasAttribute('data-pinned') &&
+        row.textContent?.includes(fewRows[index]!.email),
+    );
+  for (const mode of pinnedBodyModes) {
+    await step(mode, async () => {
+      await userEvent.click(await canvas.findByRole('button', { name: mode }));
+      await waitFor(() => {
+        expect(pinnedRows()).toHaveLength(0);
+        expect(bodyRows(canvasElement)).toHaveLength(fewRows.length);
+      });
+      for (const index of fewRows.keys()) {
+        // In `top-and-bottom` the last button pins to the bottom.
+        const buttons = within(unpinnedRow(index)!).getAllByRole('button', {
+          name: 'Pin',
+        });
+        await userEvent.click(index === 2 ? buttons.at(-1)! : buttons[0]!);
+        await waitFor(() => expect(pinnedRows()).toHaveLength(index + 1));
+      }
+      expectNoEmptyMessage(canvasElement);
+      expect(bodyRows(canvasElement)).toHaveLength(fewRows.length);
+      expectNoGapBetweenRows(canvasElement);
+
+      await userEvent.click(pinButton(bodyRows(canvasElement)[0]!));
+      await waitFor(() =>
+        expect(pinnedRows()).toHaveLength(fewRows.length - 1),
+      );
+      expect(bodyRows(canvasElement)).toHaveLength(fewRows.length);
+    });
+  }
+};
+
 type PinPerson = {
   city: string;
   email: string;
@@ -880,6 +966,23 @@ export const StaticRowPinning = {
       expect(last).toHaveAttribute('data-pinned');
       expect(last).toHaveTextContent(toBottom);
     });
+
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Show/Hide search' }),
+    );
+    const search = within(canvasElement).getByPlaceholderText('Search');
+    await userEvent.type(search, '~~~');
+    await waitFor(() =>
+      expect(rowWith(canvasElement, pinData[0]!.email)).toBeUndefined(),
+    );
+    expectNoEmptyMessage(canvasElement);
+    expect(pinnedEmails(canvasElement)).toEqual([toTop, toBottom]);
+    expect(bodyRows(canvasElement)).toHaveLength(2);
+    await userEvent.clear(search);
+    await waitFor(() =>
+      expect(bodyRows(canvasElement)).toHaveLength(pinData.length),
+    );
+    expect(pinnedEmails(canvasElement)).toEqual([toTop, toBottom]);
   },
 };
 
