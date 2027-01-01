@@ -294,10 +294,13 @@ export const PortalsReadContext = {
     // Escape left as keyboard; a pointer move onto another element resets it.
     await userEvent.hover(canvas.getByText('Mason'));
     await userEvent.hover(canvas.getByLabelText('Toggle density'));
-    await waitFor(() =>
-      expect(body.getAllByText('Density: Comfortable').length).toBeGreaterThan(
-        0,
-      ),
+    // The tooltip opens 1000 ms after the hover, the default timeout.
+    await waitFor(
+      () =>
+        expect(
+          body.getAllByText('Density: Comfortable').length,
+        ).toBeGreaterThan(0),
+      { timeout: 3000 },
     );
   },
 };

@@ -19,6 +19,10 @@ publishes the section as the GitHub release notes.
 
 - Two Storybook plays of the filter mode picker no longer fail when the browser cancels an animation while they wait; the table does not change.
 
+#### Spec 24 Tooltip wait of two plays
+
+- Two Storybook plays wait longer than the one second after which a tooltip opens, so they no longer fail at random; the table does not change.
+
 ## 1.1.6 - 2026-12-28
 
 ### Docs

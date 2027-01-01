@@ -47,7 +47,8 @@ const tooltips = () =>
 /** Hover the control, expect one bubble with `text`, unhover, expect none. */
 const expectHoverTooltip = async (control: HTMLElement, text: string) => {
   await userEvent.hover(control);
-  await waitFor(() => expect(tooltips()).toHaveLength(1));
+  // The tooltip opens 1000 ms after the hover, the default timeout.
+  await waitFor(() => expect(tooltips()).toHaveLength(1), { timeout: 3000 });
   await expect(tooltips()[0]).toHaveTextContent(text);
   await userEvent.unhover(control);
   await waitFor(() => expect(tooltips()).toHaveLength(0));
