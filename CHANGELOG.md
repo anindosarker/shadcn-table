@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 26 Menu anchor after a cancelled animation
+
+- A menu that opens from a button inside a popover now finds its place again when the animation of the popover is cancelled, on Base UI, Radix UI and React Aria. Before, it could stay about 10 px from its button on React Aria (D50).
+
 ## 1.1.7 - 2027-01-01
 
 ### Fixed
