@@ -235,9 +235,10 @@ export const ST_TableBody = <TData extends ST_RowData>({
                 tableBodyProps?.className,
               )}
               style={{
-                height: rowVirtualizer
-                  ? `${rowVirtualizer.getTotalSize()}px`
-                  : undefined,
+                height:
+                  rowVirtualizer && rows.length
+                    ? `${rowVirtualizer.getTotalSize()}px`
+                    : undefined,
                 // Start, not stretch: a stretched auto track grows the row it
                 // measures, which grows the body without end.
                 alignContent: stickyPinnedTracks ? 'start' : undefined,
