@@ -15,6 +15,10 @@ publishes the section as the GitHub release notes.
 
 - With `enableRowVirtualization` on, a table with no rows now shows its empty message (the default texts or the content of `renderEmptyRowsFallback`) on Base UI, Radix UI and React Aria. Before, the table was its header with a blank body unless its container had a fixed height (D48, GitHub issue 161).
 
+#### Spec 24 Animation wait of the mode picker plays
+
+- Two Storybook plays of the filter mode picker no longer fail when the browser cancels an animation while they wait; the table does not change.
+
 ## 1.1.6 - 2026-12-28
 
 ### Docs
