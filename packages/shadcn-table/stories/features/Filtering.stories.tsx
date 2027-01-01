@@ -1333,6 +1333,16 @@ const modePickerByDefaultPopoverPlay = async ({
   expect(items).toHaveLength(14);
 };
 
+// Waits until no animation of the document runs. `finished` rejects when an
+// animation is cancelled, and a cancelled animation has ended too.
+const animationsEnded = async () => {
+  const running = () =>
+    document.getAnimations().filter((a) => a.playState === 'running');
+  while (running().length > 0) {
+    await Promise.allSettled(running().map((animation) => animation.finished));
+  }
+};
+
 // D77: in the popover filter, the filter-mode menu opens next to its button,
 // not offset by the popover's own position.
 const modeMenuNextToButtonPopoverPlay = async ({
@@ -1353,9 +1363,7 @@ const modeMenuNextToButtonPopoverPlay = async ({
   });
   // The popover's enter animation transforms it; a person opens the menu
   // after it has settled.
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished),
-  );
+  await animationsEnded();
   await userEvent.click(modeButton);
   const menu = await body.findByRole('menu');
   // The gap between the two boxes on each axis, 0 when they overlap; the
@@ -1391,11 +1399,7 @@ const modeMenuNextToButtonDuringPopoverAnimationPlay = async ({
   await userEvent.click(modeButton);
   const menu = await body.findByRole('menu');
   // Every animation, the popover's and the menu's, has ended.
-  while (document.getAnimations().some((a) => a.playState === 'running')) {
-    await Promise.all(
-      document.getAnimations().map((animation) => animation.finished),
-    );
-  }
+  await animationsEnded();
   // The gap between the two boxes on each axis, 0 when they overlap; the
   // menu's side offset is 4 px.
   await waitFor(() => {
