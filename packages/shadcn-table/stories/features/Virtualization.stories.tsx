@@ -452,6 +452,25 @@ const scrollBox = (canvasElement: HTMLElement) => {
   return box;
 };
 
+/** The message's box lies inside the part of the scroll container that shows. */
+const expectInsideScrollBox = (message: Element, scroller: HTMLElement) => {
+  const messageBox = message.getBoundingClientRect();
+  const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+  const bottom = top + scroller.clientHeight;
+  expect(messageBox.height).toBeGreaterThan(0);
+  expect(messageBox.top).toBeGreaterThanOrEqual(top - 1);
+  expect(messageBox.bottom).toBeLessThanOrEqual(bottom + 1);
+};
+
+// A cut-off message is in the DOM too, so the play compares boxes, not text.
+EmptyDataVirtualization.play = async ({ canvasElement }: StoryContext) => {
+  const message = await within(canvasElement).findByText(
+    'No records to display',
+  );
+  expectInsideScrollBox(message, scrollBox(canvasElement));
+  expect(canvasElement.querySelector('thead')).toHaveTextContent('Column 0');
+};
+
 const indexes = (elements: NodeListOf<Element>) =>
   [...elements].map((element) => Number(element.getAttribute('data-index')));
 
