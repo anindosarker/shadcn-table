@@ -247,7 +247,7 @@ export const ST_TableBody = <TData extends ST_RowData>({
               }}
             >
               {tableBodyProps?.children ??
-                (!rows.length ? (
+                (!rows.length && !topRows?.length && !bottomRows?.length ? (
                   <tr
                     style={{
                       display: layoutMode?.startsWith('grid')

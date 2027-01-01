@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 25 Pinned rows and the empty message
+
+- A table that shows pinned rows no longer shows "No records to display" or "No results found" under them in the row pinning modes `top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`; the message shows only when the table shows no row at all, as in the sticky modes (D49).
+
 ## 1.1.7 - 2027-01-01
 
 ### Fixed
