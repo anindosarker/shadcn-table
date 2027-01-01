@@ -537,6 +537,7 @@
     "features-virtualization--row-and-column-virtualization-with-features",
     "features-virtualization--max-virtualization",
     "features-virtualization--empty-data-virtualization",
+    "features-virtualization--tall-empty-rows-fallback",
     "features-virtualization--scroll-renders-further-rows",
     "---Miscellaneous/Aria Tooltips---",
     "miscellaneous-aria-tooltips--select-filter-and-group-value",

@@ -22,7 +22,7 @@ import {
   useInfiniteQuery,
 } from '@tanstack/react-query';
 import { faker } from '@faker-js/faker';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { type Meta, type StoryContext } from '@storybook/react-vite';
 import {
   Building2Icon,
@@ -469,6 +469,121 @@ EmptyDataVirtualization.play = async ({ canvasElement }: StoryContext) => {
   );
   expectInsideScrollBox(message, scrollBox(canvasElement));
   expect(canvasElement.querySelector('thead')).toHaveTextContent('Column 0');
+};
+
+/**
+ * A search that matches no row shows its message; clearing it brings the rows
+ * and the body's full height back, down to the last row.
+ */
+EnableRowVirtualizationDense.play = async ({
+  canvasElement,
+  step,
+}: StoryContext) => {
+  const canvas = within(canvasElement);
+  const row = (index: number) =>
+    canvasElement.querySelector(`tbody tr[data-index="${index}"]`);
+  await waitFor(() => expect(row(0)).not.toBeNull());
+
+  await step('A search with no match shows its message', async () => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show/Hide search' }),
+    );
+    await userEvent.type(canvas.getByPlaceholderText('Search'), '~~~');
+    const message = await canvas.findByText('No results found');
+    expect(row(0)).toBeNull();
+    expectInsideScrollBox(message, scrollBox(canvasElement));
+  });
+
+  await step('Clearing the search brings every row back', async () => {
+    await userEvent.clear(canvas.getByPlaceholderText('Search'));
+    await waitFor(() =>
+      expect(row(0)).toHaveTextContent(longData[0]!.firstName),
+    );
+    expect(canvas.queryByText('No results found')).toBeNull();
+    const lastIndex = longData.length - 1;
+    await waitFor(() => {
+      scrollToEnd(canvasElement, 'down');
+      const lastRow = row(lastIndex);
+      expect(lastRow).toHaveTextContent(longData[lastIndex]!.firstName);
+      expectInsideScrollBox(lastRow!, scrollBox(canvasElement));
+      // The body ends where the virtualizer puts the end of the last row.
+      const body = lastRow!.closest('tbody')!;
+      expect(
+        Math.abs(
+          lastRow!.getBoundingClientRect().bottom -
+            body.getBoundingClientRect().bottom,
+        ),
+      ).toBeLessThanOrEqual(1);
+    });
+  });
+};
+
+const TallEmptyMessageTable = ({ maxHeight }: { maxHeight: number }) => (
+  <ShadcnTable
+    columns={longColumns}
+    data={[]}
+    enableBottomToolbar={false}
+    enablePagination={false}
+    enableRowVirtualization
+    renderEmptyRowsFallback={() => (
+      <div className="flex h-75 items-center justify-center">
+        Nothing here yet
+      </div>
+    )}
+    stTableContainerProps={{ style: { maxHeight } }}
+  />
+);
+
+/**
+ * A custom empty message sets the height of the body, whatever its own
+ * height: the first container is high enough for it, the second scrolls.
+ */
+export const TallEmptyRowsFallback = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <section aria-label="High container">
+        <TallEmptyMessageTable maxHeight={500} />
+      </section>
+      <section aria-label="Low container">
+        <TallEmptyMessageTable maxHeight={200} />
+      </section>
+    </div>
+  ),
+  play: async ({ canvasElement, step }: StoryContext) => {
+    const parts = async (name: string) => {
+      const section = await within(canvasElement).findByRole('region', {
+        name,
+      });
+      return {
+        message: await within(section).findByText('Nothing here yet'),
+        scroller: scrollBox(section),
+      };
+    };
+
+    await step('A high container shows the whole message', async () => {
+      const { message, scroller } = await parts('High container');
+      expectInsideScrollBox(message, scroller);
+    });
+
+    await step('A low container scrolls to the end of it', async () => {
+      const { message, scroller } = await parts('Low container');
+      // Cut off at the header, the container could scroll to the end as well.
+      expect(scroller.getBoundingClientRect().height).toBe(
+        parseFloat(getComputedStyle(scroller).maxHeight),
+      );
+      const end = () =>
+        scroller.getBoundingClientRect().top +
+        scroller.clientTop +
+        scroller.clientHeight;
+      expect(message.getBoundingClientRect().bottom).toBeGreaterThan(end());
+      scroller.scrollTop = scroller.scrollHeight;
+      await waitFor(() =>
+        expect(
+          Math.abs(message.getBoundingClientRect().bottom - end()),
+        ).toBeLessThanOrEqual(1),
+      );
+    });
+  },
 };
 
 const indexes = (elements: NodeListOf<Element>) =>
