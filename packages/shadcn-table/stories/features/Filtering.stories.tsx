@@ -1412,6 +1412,63 @@ const modeMenuNextToButtonDuringPopoverAnimationPlay = async ({
   });
 };
 
+// D50: the popover's enter animation is cancelled while the mode menu is open;
+// the menu still finds its button. The animation is held at its start, so the
+// play never races its 100 ms.
+const modeMenuNextToButtonCancelledPopoverAnimationPlay = async ({
+  canvasElement,
+}: StoryContext) => {
+  const canvas = within(canvasElement);
+  const body = within(document.body);
+  await canvas.findByText('Ada');
+  const trigger = filterHeaderCell(
+    canvasElement,
+    'Name',
+  ).querySelector<HTMLElement>('[aria-expanded]:not([aria-haspopup="menu"])');
+  expect(trigger, 'the Name filter button').not.toBeNull();
+  let enter: Animation | undefined;
+  const holdEnter = ({ target }: AnimationEvent) => {
+    if (enter || !(target instanceof HTMLElement)) return;
+    if (target.dataset.slot !== 'popover-content') return;
+    enter = target
+      .getAnimations()
+      .find((animation) => animation instanceof CSSAnimation);
+    enter?.pause();
+    if (enter) enter.currentTime = 0;
+  };
+  document.addEventListener('animationstart', holdEnter, true);
+  try {
+    await userEvent.click(trigger!);
+    await waitFor(() =>
+      expect(enter?.playState, 'the enter animation is held').toBe('paused'),
+    );
+  } finally {
+    document.removeEventListener('animationstart', holdEnter, true);
+  }
+  const modeButton = await body.findByRole('button', {
+    name: 'Change filter mode',
+  });
+  await userEvent.click(modeButton);
+  const menu = await body.findByRole('menu');
+  const heldTop = modeButton.getBoundingClientRect().top;
+  enter!.cancel();
+  await animationsEnded();
+  expect(
+    modeButton.getBoundingClientRect().top,
+    'the cancel moves the mode button',
+  ).not.toBe(heldTop);
+  // The gap between the two boxes on each axis, 0 when they overlap; the
+  // menu's side offset is 4 px.
+  await waitFor(() => {
+    const a = modeButton.getBoundingClientRect();
+    const b = menu.getBoundingClientRect();
+    const gapX = Math.max(0, b.left - a.right, a.left - b.right);
+    const gapY = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+    expect(gapY, 'vertical gap to the mode button').toBeLessThanOrEqual(8);
+    expect(gapX, 'horizontal gap to the mode button').toBeLessThanOrEqual(8);
+  });
+};
+
 // D4: the popover filter shows the mode picker without the flag too.
 export const ModePickerByDefaultPopover = {
   render: () => (
@@ -1433,6 +1490,11 @@ export const ModePickerByDefaultPopover = {
     await context.step(
       'Mode Menu Next To Button During Popover Animation',
       () => modeMenuNextToButtonDuringPopoverAnimationPlay(context),
+    );
+    await remountStory();
+    await context.step(
+      'Mode Menu Next To Button After A Cancelled Popover Animation',
+      () => modeMenuNextToButtonCancelledPopoverAnimationPlay(context),
     );
   },
 };
