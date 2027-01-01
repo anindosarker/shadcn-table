@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 23 Empty virtualized table
+
+- With `enableRowVirtualization` on, a table with no rows now shows its empty message (the default texts or the content of `renderEmptyRowsFallback`) on Base UI, Radix UI and React Aria. Before, the table was its header with a blank body unless its container had a fixed height (D48, GitHub issue 161).
+
 ## 1.1.6 - 2026-12-28
 
 ### Docs
