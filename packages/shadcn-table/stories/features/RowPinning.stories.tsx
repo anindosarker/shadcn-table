@@ -625,6 +625,59 @@ EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
   }
 };
 
+RowPinningTopWithVirtualization.play = async ({
+  canvas,
+  canvasElement,
+  step,
+}: StoryContext) => {
+  await canvas.findAllByText(data[0]!.firstName);
+  const pinnedRows = () =>
+    canvasElement.querySelectorAll('tbody tr[data-pinned]');
+  const centerBody = () =>
+    canvasElement.querySelector<HTMLElement>('tbody:not(.sticky)')!;
+  const centerRows = () => [
+    ...centerBody().querySelectorAll<HTMLElement>('tr[data-index]'),
+  ];
+  const pinFirstCenterRow = async () => {
+    const count = pinnedRows().length;
+    await waitFor(() => expect(centerRows().length).toBeGreaterThan(0));
+    await userEvent.click(pinButton(centerRows()[0]!));
+    await waitFor(() => expect(pinnedRows()).toHaveLength(count + 1));
+  };
+  const expectPinnedRowsAlone = (count: number) => {
+    expectNoEmptyMessage(canvasElement);
+    expect(bodyRows(canvasElement)).toHaveLength(count);
+    expect(centerBody().getBoundingClientRect().height).toBe(0);
+  };
+
+  await step('A pinned row under a search with no match', async () => {
+    await pinFirstCenterRow();
+    const height = centerBody().style.height;
+    expect(parseFloat(height)).toBeGreaterThan(0);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show/Hide search' }),
+    );
+    const search = canvas.getByPlaceholderText('Search');
+    await userEvent.type(search, '~~~');
+    await waitFor(() => expect(centerRows()).toHaveLength(0));
+    expectPinnedRowsAlone(1);
+    await userEvent.clear(search);
+    await waitFor(() => expect(centerRows().length).toBeGreaterThan(0));
+    await waitFor(() => expect(centerBody().style.height).toBe(height));
+  });
+
+  await step('Every row pinned, then one unpinned', async () => {
+    while (pinnedRows().length < data.length) await pinFirstCenterRow();
+    expectPinnedRowsAlone(data.length);
+    await userEvent.click(pinButton(bodyRows(canvasElement)[0]!));
+    await waitFor(() => expect(centerRows()).toHaveLength(1));
+    const rowHeight = centerRows()[0]!.getBoundingClientRect().height;
+    await waitFor(() =>
+      expect(parseFloat(centerBody().style.height)).toBeCloseTo(rowHeight, 0),
+    );
+  });
+};
+
 type PinPerson = {
   city: string;
   email: string;
