@@ -32,14 +32,18 @@ export const extraIndexRangeExtractor = (
 /**
  * Whether the sticky pinned rows stack higher than the scroll container holds
  * between the head and the sticky footer, so they cannot all stay in view.
+ * `pinnedHeight` is their measured height, by default the count times the row
+ * height.
  */
 export const getPinnedStackOverflows = <TData extends ST_RowData>({
-  pinnedCount,
-  rowHeight,
+  pinnedCount = 0,
+  rowHeight = 0,
+  pinnedHeight = pinnedCount * rowHeight,
   table,
 }: {
-  pinnedCount: number;
-  rowHeight: number;
+  pinnedCount?: number;
+  pinnedHeight?: number;
+  rowHeight?: number;
   table: Pick<ST_CoreTableInstance<TData>, 'options' | 'refs'>;
 }) => {
   const {
@@ -47,8 +51,8 @@ export const getPinnedStackOverflows = <TData extends ST_RowData>({
     refs: { tableContainerRef, tableFooterRef, tableHeadRef },
   } = table;
   return (
-    pinnedCount > 0 &&
-    pinnedCount * rowHeight +
+    pinnedHeight > 0 &&
+    pinnedHeight +
       (tableHeadRef.current?.clientHeight || 0) +
       ((enableStickyFooter && tableFooterRef.current?.clientHeight) || 0) >
       (tableContainerRef.current?.clientHeight ?? Infinity)

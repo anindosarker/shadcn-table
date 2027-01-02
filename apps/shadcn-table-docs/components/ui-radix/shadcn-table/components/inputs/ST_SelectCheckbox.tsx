@@ -1,4 +1,9 @@
-import { type ComponentProps, type MouseEvent } from 'react';
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  useRef,
+} from 'react';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { ST_Checkbox } from '@/components/ui-radix/shadcn-table/components/inputs/ST_Checkbox';
@@ -60,6 +65,8 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
 
   const selectAll = !row;
 
+  const keyUpRef = useRef<KeyboardEvent<HTMLButtonElement> | null>(null);
+
   const getAllRowsSelected = () =>
     selectAllMode === 'page'
       ? table.getIsAllPageRowsSelected()
@@ -108,12 +115,23 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
       // Radix change callbacks carry no DOM event (shiftKey), so selection runs
       // in onClick.
       ...checkboxProps,
+      // In Firefox the click that a key makes has no Shift key, so that click
+      // selects with the event of its key. Both come in one task.
+      onKeyUp: (e: KeyboardEvent<HTMLButtonElement>) => {
+        keyUpRef.current = e;
+        setTimeout(() => {
+          if (keyUpRef.current === e) keyUpRef.current = null;
+        });
+        checkboxProps?.onKeyUp?.(e);
+      },
       onClick: (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
+        const event = keyUpRef.current ?? e;
+        keyUpRef.current = null;
         // A checked radio stays checked on click, as a native radio does.
         if (!(enableMultiRowSelection === false && getIsChecked())) {
-          if (selectAll) onSelectAllChange(e);
-          else onSelectionChange!(e);
+          if (selectAll) onSelectAllChange(event);
+          else onSelectionChange!(event);
         }
         checkboxProps?.onClick?.(e);
       },

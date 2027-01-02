@@ -1,4 +1,12 @@
-import { memo, useMemo } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useSelector } from '@tanstack/react-store';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
@@ -9,6 +17,7 @@ import {
   type ST_ColumnVirtualizer,
   type ST_Row,
   type ST_RowData,
+  type ST_TableInstance,
   type ST_VirtualItem,
   type TableBodyProps,
 } from '@/components/ui-base/shadcn-table/types';
@@ -33,6 +42,88 @@ const tableBodyVariants = cva(
   },
 );
 
+// Pinned rows that do not fit in the table box are loose (not sticky), and the
+// ResizeObserver covers the height changes that do not render the body.
+const useLoosePinnedRows = <TData extends ST_RowData>(
+  table: ST_TableInstance<TData>,
+  {
+    hasBottomBody,
+    hasStickyRows,
+    hasTopBody,
+  }: { hasBottomBody: boolean; hasStickyRows: boolean; hasTopBody: boolean },
+) => {
+  const {
+    options: { enableRowVirtualization },
+    refs: { tableContainerRef, tableRef },
+  } = table;
+  const [isLoose, setIsLoose] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  const measuredRef = useRef({ isLoose, topHeight });
+
+  const measure = useCallback(() => {
+    const bodies = tableRef.current?.tBodies;
+    if (!bodies) return;
+    const top = hasTopBody ? bodies[0].offsetHeight : 0;
+    let pinnedHeight =
+      top + (hasBottomBody ? bodies[bodies.length - 1].offsetHeight : 0);
+    if (hasStickyRows) {
+      const density = table.atoms.density.get();
+      const densityHeight =
+        density === 'compact' ? 40 : density === 'comfortable' ? 48 : 56;
+      for (const row of bodies[0].rows) {
+        if (!row.hasAttribute('data-pinned')) continue;
+        // A sticky row takes at least the step that its insets are made of.
+        pinnedHeight += Math.max(
+          row.offsetHeight,
+          parseInt(row.style.height, 10) || densityHeight,
+        );
+      }
+    }
+    const overflows = getPinnedStackOverflows({ pinnedHeight, table });
+    const looseTopHeight = overflows && enableRowVirtualization ? top : 0;
+    // Setting an unchanged state here would still render the body once more.
+    if (
+      overflows === measuredRef.current.isLoose &&
+      looseTopHeight === measuredRef.current.topHeight
+    ) {
+      return;
+    }
+    measuredRef.current = { isLoose: overflows, topHeight: looseTopHeight };
+    setIsLoose(overflows);
+    setTopHeight(looseTopHeight);
+  }, [
+    enableRowVirtualization,
+    hasBottomBody,
+    hasStickyRows,
+    hasTopBody,
+    table,
+    tableRef,
+  ]);
+
+  // Before paint, so a change of the pins never shows the old state.
+  useLayoutEffect(measure);
+
+  const hasPinnedRows = hasBottomBody || hasStickyRows || hasTopBody;
+  useEffect(() => {
+    const tableElement = tableRef.current;
+    if (
+      !hasPinnedRows ||
+      !tableContainerRef.current ||
+      !tableElement ||
+      typeof ResizeObserver === 'undefined'
+    ) {
+      return;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(tableContainerRef.current);
+    observer.observe(tableElement);
+    for (const body of tableElement.tBodies) observer.observe(body);
+    return () => observer.disconnect();
+  }, [hasPinnedRows, measure, tableContainerRef, tableRef]);
+
+  return { isLoose, topHeight };
+};
+
 export const ST_TableBody = <TData extends ST_RowData>({
   columnVirtualizer,
   ...rest
@@ -44,12 +135,14 @@ export const ST_TableBody = <TData extends ST_RowData>({
     getTopRows,
     options: {
       enableRowPinning,
+      enableRowVirtualization,
       enableStickyFooter,
       layoutMode,
       localization,
       renderDetailPanel,
       renderEmptyRowsFallback,
       rowPinningDisplayMode,
+      rowVirtualizerOptions,
       stTableBodyProps,
     },
     refs: { tableFooterRef, tableHeadRef, tableLayoutRef },
@@ -75,9 +168,43 @@ export const ST_TableBody = <TData extends ST_RowData>({
     return rows.filter((row) => row.getIsPinned()).map((r) => r.id);
   }, [rowPinning, rows]);
 
-  const rowVirtualizer = useST_RowVirtualizer(table, rows);
+  const isStickyMode = !!rowPinningDisplayMode?.includes('sticky');
+  const { isLoose, topHeight } = useLoosePinnedRows(table, {
+    hasBottomBody: !isStickyMode && getIsSomeRowsPinned('bottom'),
+    hasStickyRows:
+      isStickyMode && !enableRowVirtualization && pinnedRowIds.length > 0,
+    hasTopBody: !isStickyMode && getIsSomeRowsPinned('top'),
+  });
 
-  const { virtualRows } = rowVirtualizer ?? {};
+  // Under a loose top body the virtual rows start further down the scroll.
+  const virtualizerOptions =
+    topHeight > 0
+      ? parseFromValuesOrFunc(rowVirtualizerOptions, { table })
+      : undefined;
+  const rowVirtualizer = useST_RowVirtualizer(
+    topHeight > 0
+      ? {
+          ...table,
+          options: {
+            ...table.options,
+            rowVirtualizerOptions: {
+              ...virtualizerOptions,
+              scrollMargin: (virtualizerOptions?.scrollMargin ?? 0) + topHeight,
+            },
+          },
+        }
+      : table,
+    rows,
+  );
+
+  const virtualRows =
+    topHeight > 0
+      ? rowVirtualizer?.virtualRows.map((virtualRow) => ({
+          ...virtualRow,
+          end: virtualRow.end - topHeight,
+          start: virtualRow.start - topHeight,
+        }))
+      : rowVirtualizer?.virtualRows;
 
   // A sticky pinned virtual row leaves the absolute layout: it sits in its
   // own grid track at its offset in the list, so the browser keeps it stuck
@@ -175,7 +302,7 @@ export const ST_TableBody = <TData extends ST_RowData>({
       const props = {
         columnVirtualizer,
         numRows: bottomRows?.length ? undefined : rows.length,
-        pinnedRowIds,
+        pinnedRowIds: isLoose ? undefined : pinnedRowIds,
         row,
         rowVirtualizer,
         staticRowIndex,
@@ -218,10 +345,13 @@ export const ST_TableBody = <TData extends ST_RowData>({
                       ? 'grid'
                       : 'semantic',
                   }),
-                  'sticky z-1',
+                  !isLoose && 'sticky z-1',
                   tableBodyProps?.className,
                 )}
-                style={{ top: tableHeadHeight - 1, ...tableBodyProps?.style }}
+                style={{
+                  top: isLoose ? undefined : tableHeadHeight - 1,
+                  ...tableBodyProps?.style,
+                }}
               >
                 {topRows}
               </tbody>
@@ -293,11 +423,11 @@ export const ST_TableBody = <TData extends ST_RowData>({
                       ? 'grid'
                       : 'semantic',
                   }),
-                  'sticky z-1',
+                  !isLoose && 'sticky z-1',
                   tableBodyProps?.className,
                 )}
                 style={{
-                  bottom: tableFooterHeight - 1,
+                  bottom: isLoose ? undefined : tableFooterHeight - 1,
                   ...tableBodyProps?.style,
                 }}
               >

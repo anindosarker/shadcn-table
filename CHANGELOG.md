@@ -9,6 +9,12 @@ publishes the section as the GitHub release notes.
 
 ## Unreleased
 
+### Changed
+
+#### Spec 33 Keys of controls in a cell
+
+- `Enter` on a focused row checkbox no longer selects the row on Base UI and Radix UI, and `Enter` on a focused select all checkbox no longer selects the rows on Base UI, Radix UI and React Aria; `Space` does, as in the stock checkbox (D56). On React Aria with `enableKeyboardShortcuts: false`, `Enter` on a focused row checkbox no longer selects the row either; `Space` does (D57).
+
 ### Fixed
 
 #### Spec 28 Menu place after a scroll and a resize
@@ -24,6 +30,15 @@ publishes the section as the GitHub release notes.
 #### Spec 30 Bottom line of the last row
 
 - With row pinning in the modes that move pinned rows to the top or the bottom (`top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`), only the last row of the table now has no bottom line, on Base UI, Radix UI and React Aria. Before, the line between two rows could be missing and the line at the end of the table could be double (D53).
+
+#### Spec 32 Pinned rows that do not fit
+
+- When the head, the sticky footer and the pinned rows together do not fit in the table box, the pinned rows are no longer sticky and scroll with the table, so every row can be reached, in every row pinning mode, on Base UI, Radix UI and React Aria. Before, rows were covered at every scroll position: 15 rows pinned to each end of 30 showed 14 (D55).
+
+#### Spec 33 Keys of controls in a cell
+
+- `Enter` and `Space` on a focused button or checkbox inside a cell now go to that control, on Base UI, Radix UI and React Aria (D56). The button that pins a row to the top pins it to the top; before, the row went to the bottom on Base UI and Radix UI. The column actions button and the header name button open their menu and sort nothing. A checkbox changes one time on `Space`, and `Shift` with `Space` selects the range up to its row. The expand button runs its own handler, with the `onClick` of `stExpandButtonProps`.
+- On React Aria `Space` on a focused row checkbox selects the row; before, the row was selected and unselected at once. The row checkbox and the select all checkbox take their selection from the change of the checkbox, no longer from `onClick`, and every handler in `stSelectCheckboxProps` and `stSelectAllCheckboxProps` is still called (D57).
 
 ## 1.1.8 - 2027-01-02
 
