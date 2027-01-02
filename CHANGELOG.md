@@ -11,6 +11,11 @@ publishes the section as the GitHub release notes.
 
 ### Fixed
 
+#### Spec 29 Column width reset mark and group reset
+
+- A column width reset now always ends its animation mark, so the next drag of a column edge no longer lags behind the pointer. Before, the edge was up to 42 px behind after some resets (D52).
+- A double click on the edge of a group header now resets the widths of the columns under it. Before, it reset nothing (D52).
+
 #### Spec 30 Bottom line of the last row
 
 - With row pinning in the modes that move pinned rows to the top or the bottom (`top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`), only the last row of the table now has no bottom line, on Base UI, Radix UI and React Aria. Before, the line between two rows could be missing and the line at the end of the table could be double (D53).

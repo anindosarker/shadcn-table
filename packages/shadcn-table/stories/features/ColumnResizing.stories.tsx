@@ -702,6 +702,95 @@ export const ResetSizeAnimates = {
   },
 };
 
+const sizeVarOf = (tableElement: HTMLElement, columnId: string) =>
+  tableElement.style.getPropertyValue(`--col-${columnId}-size`);
+
+const nextFrame = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+
+/**
+ * First Name asks for 10 px and its minimum is 40, so it stands at 40 and a
+ * reset moves no width: no animation starts and the table keeps no mark.
+ */
+export const ResetSizeBelowMinimum = {
+  render: () => (
+    <ShadcnTable
+      columns={columns.map((column) =>
+        column.accessorKey === 'firstName'
+          ? { ...column, minSize: 40, size: 10 }
+          : column,
+      )}
+      data={data}
+    />
+  ),
+  play: async ({ canvasElement }: StoryContext) => {
+    await within(canvasElement).findByRole('columnheader', {
+      name: /First Name/,
+    });
+    const th = firstNameHeader(canvasElement);
+    const tableElement = th.closest('table')!;
+    const handle = th.querySelector<HTMLElement>('.cursor-col-resize')!;
+    for (let reset = 1; reset <= 5; reset++) {
+      fireEvent.doubleClick(handle);
+      await nextFrame();
+      expect(
+        tableElement.hasAttribute('data-size-resetting'),
+        `mark after double click ${reset}`,
+      ).toBe(false);
+      expect(sizeVarOf(tableElement, 'firstName')).toBe('40');
+    }
+  },
+};
+
+/**
+ * A double click on the edge of a group header undoes a drag of that edge:
+ * every column under the group slides back to its default width (D52).
+ */
+ColumnResizingWithHeaderGroups.play = async ({
+  canvasElement,
+}: StoryContext) => {
+  const th = await within(canvasElement).findByRole('columnheader', {
+    name: 'Name',
+  });
+  const tableElement = th.closest('table')!;
+  const handle = th.querySelector<HTMLElement>('.cursor-col-resize')!;
+  const sizes = () => ({
+    firstName: sizeVarOf(tableElement, 'firstName'),
+    lastName: sizeVarOf(tableElement, 'lastName'),
+  });
+  const before = sizes();
+
+  const edge = th.getBoundingClientRect();
+  const point = { clientX: edge.right, clientY: edge.top + 5 };
+  fireEvent.mouseDown(handle, point);
+  fireEvent.mouseMove(document, { ...point, clientX: edge.right + 120 });
+  fireEvent.mouseUp(document, { ...point, clientX: edge.right + 120 });
+  await waitFor(() => {
+    const dragged = sizes();
+    expect(Number(dragged.firstName)).toBeGreaterThan(Number(before.firstName));
+    expect(Number(dragged.lastName)).toBeGreaterThan(Number(before.lastName));
+  });
+
+  const animated = new Set<string | undefined>();
+  const onTransitionRun = (event: TransitionEvent) => {
+    if (event.propertyName === 'width')
+      animated.add((event.target as HTMLElement).dataset.flipColumn);
+  };
+  tableElement.addEventListener('transitionrun', onTransitionRun);
+  fireEvent.doubleClick(handle);
+  expect(tableElement.hasAttribute('data-size-resetting')).toBe(true);
+  await waitFor(() => expect(sizes()).toEqual(before));
+  await waitFor(() =>
+    expect(tableElement.hasAttribute('data-size-resetting')).toBe(false),
+  );
+  tableElement.removeEventListener('transitionrun', onTransitionRun);
+  expect([...animated]).toEqual(
+    expect.arrayContaining(['firstName', 'lastName']),
+  );
+};
+
 /**
  * First Name starts at 400 px through `initialState.columnSizing`, wider
  * than the rest; its resize handle drags it narrower.
