@@ -13,7 +13,7 @@ publishes the section as the GitHub release notes.
 
 #### Spec 33 Keys of controls in a cell
 
-- `Enter` on a focused row checkbox no longer selects the row on Base UI and Radix UI, and `Enter` on a focused select all checkbox no longer selects the rows on Base UI, Radix UI and React Aria; `Space` does, as in the stock checkbox (D56).
+- `Enter` on a focused row checkbox no longer selects the row on Base UI and Radix UI, and `Enter` on a focused select all checkbox no longer selects the rows on Base UI, Radix UI and React Aria; `Space` does, as in the stock checkbox (D56). On React Aria with `enableKeyboardShortcuts: false`, `Enter` on a focused row checkbox no longer selects the row either; `Space` does (D57).
 
 ### Fixed
 
