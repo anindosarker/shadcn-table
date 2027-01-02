@@ -554,6 +554,7 @@
     "miscellaneous-control-keys--column-actions-button",
     "miscellaneous-control-keys--header-name-button",
     "miscellaneous-control-keys--row-checkbox",
+    "miscellaneous-control-keys--row-checkbox-range",
     "miscellaneous-control-keys--select-all-checkbox",
     "miscellaneous-control-keys--expand-button",
     "miscellaneous-control-keys--focused-cell",

@@ -187,7 +187,9 @@ const RowCheckboxTable = () => {
         data={data}
         enableRowSelection
         stSelectCheckboxProps={
-          ST_BASE === 'aria' ? { onChange } : { onCheckedChange: onChange }
+          (ST_BASE === 'aria'
+            ? { onChange }
+            : { onCheckedChange: onChange }) as object
         }
       />
     </>
@@ -206,6 +208,50 @@ export const RowCheckbox = {
     await press(checkboxOf(canvasElement, 'Lily'), ' ');
     await waitFor(() => expect(checkedRows(canvasElement)).toEqual([]));
     await waitFor(() => expect(changes()).toBe('Changes: true, false'));
+  },
+};
+
+/** Shift with Space as Firefox sends it: the click after the key has no Shift. */
+const pressShiftSpaceInFirefox = (checkbox: HTMLElement) => {
+  checkbox.focus();
+  const options = { bubbles: true, cancelable: true };
+  const key = { ...options, code: 'Space', key: ' ', shiftKey: true };
+  checkbox.dispatchEvent(new KeyboardEvent('keydown', key));
+  checkbox.dispatchEvent(new KeyboardEvent('keyup', key));
+  // Base UI makes the click itself, from the key.
+  if (ST_BASE !== 'base')
+    checkbox.dispatchEvent(new MouseEvent('click', options));
+};
+
+export const RowCheckboxRange = {
+  render: () => (
+    <ShadcnTable columns={columns} data={data} enableRowSelection />
+  ),
+  play: async ({ canvasElement, step }: StoryContext) => {
+    const selectRange = async (
+      pressShiftSpace: (checkbox: HTMLElement) => unknown,
+    ) => {
+      await waitForRows(canvasElement);
+      await press(checkboxOf(canvasElement, 'Mason'), ' ');
+      await waitFor(() =>
+        expect(checkedRows(canvasElement)).toEqual(['Mason']),
+      );
+      await pressShiftSpace(checkboxOf(canvasElement, 'Jackson'));
+      await waitFor(() =>
+        expect(checkedRows(canvasElement)).toEqual([
+          'Mason',
+          'Lily',
+          'Jackson',
+        ]),
+      );
+    };
+    await step('The keys of this browser', () =>
+      selectRange((checkbox) => press(checkbox, '{Shift>} {/Shift}')),
+    );
+    await remountStory();
+    await step('The events of Firefox', () =>
+      selectRange(pressShiftSpaceInFirefox),
+    );
   },
 };
 
