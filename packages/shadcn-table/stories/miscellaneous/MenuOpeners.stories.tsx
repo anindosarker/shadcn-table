@@ -323,9 +323,9 @@ export const FilterPopoverDuringChevronScroll = {
       opener,
       pressWithMouse,
       async () =>
-        (await body.findByPlaceholderText('Filter by Column 5')).closest<HTMLElement>(
-          '[data-slot="popover-content"]',
-        )!,
+        (
+          await body.findByPlaceholderText('Filter by Column 5')
+        ).closest<HTMLElement>('[data-slot="popover-content"]')!,
     );
     const gapY = Math.max(0, b.top - a.bottom, a.top - b.bottom);
     expect(gapY, 'vertical gap to the filter button').toBeLessThanOrEqual(8);
