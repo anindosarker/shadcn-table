@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -15,6 +15,39 @@ const readPx = (element: HTMLElement, name: string) =>
 // `-translate-y-1/2` and move the chevron from under the pointer.
 const scrollButtonClassName =
   'pointer-events-none invisible absolute top-5 z-5 -translate-y-1/2 bg-card text-muted-foreground opacity-0 transition-[opacity,visibility] duration-200 active:not-aria-[haspopup]:-translate-y-1/2';
+
+// A menu button, its menu open; `true` means `menu` in ARIA.
+const openMenuButton =
+  ':is([aria-haspopup="menu"], [aria-haspopup="true"])[aria-expanded="true"]';
+
+/**
+ * Calls `onRest` once `box` has kept its scroll position for 20 frames, for a
+ * browser with no `scrollend` (Safari before 26.2). Returns its cancel.
+ */
+const watchRest = (box: HTMLElement, onRest: () => void) => {
+  let left = box.scrollLeft;
+  let stillFrames = 0;
+  const check = () => {
+    stillFrames = box.scrollLeft === left ? stillFrames + 1 : 0;
+    left = box.scrollLeft;
+    if (stillFrames === 20) onRest();
+    else frame = requestAnimationFrame(check);
+  };
+  let frame = requestAnimationFrame(check);
+  return () => cancelAnimationFrame(frame);
+};
+
+/** Ends the smooth scroll of `box` where it is. */
+const endScroll = (box: HTMLElement) => {
+  const left = box.scrollLeft;
+  const hold = () => box.scrollTo({ behavior: 'instant', left });
+  hold();
+  // A browser draws a smooth scroll ahead of `scrollLeft` and adds the rest up to two frames after the stop.
+  requestAnimationFrame(() => {
+    hold();
+    requestAnimationFrame(hold);
+  });
+};
 
 /**
  * Two chevrons centred in the 40 px header row, just inside the pinned
@@ -35,12 +68,47 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
     refs: { tableContainerRef },
   } = table;
 
+  const stopWatchingRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWatchingRef.current?.(), []);
+
+  // React Aria places an open menu once and does not follow a scroll, so a
+  // chevron's scroll ends when a menu opens from inside the box.
+  const endScrollOnMenu = (box: HTMLElement) => {
+    stopWatchingRef.current?.();
+    const stopWatching = () => {
+      menuButtons.disconnect();
+      box.removeEventListener('scrollend', stopWatching);
+      cancelRest?.();
+    };
+    // The anchor of the cell action menu is added to the box with its menu open.
+    const menuButtons = new MutationObserver((records) => {
+      const opened = records.some(({ addedNodes, target, type }) =>
+        (type === 'childList' ? [...addedNodes] : [target]).some(
+          (node) => node instanceof Element && node.matches(openMenuButton),
+        ),
+      );
+      if (!opened) return;
+      stopWatching();
+      endScroll(box);
+    });
+    menuButtons.observe(box, {
+      attributeFilter: ['aria-expanded'],
+      childList: true,
+      subtree: true,
+    });
+    box.addEventListener('scrollend', stopWatching);
+    const cancelRest =
+      'onscrollend' in window ? undefined : watchRest(box, stopWatching);
+    stopWatchingRef.current = stopWatching;
+  };
+
   const scrollByPage = (direction: -1 | 1) => {
     const box = tableContainerRef.current;
     if (!box) return;
     const pinned = readPx(box, '--st-pin-start') + readPx(box, '--st-pin-end');
     const visible = Math.max(box.clientWidth - pinned, 0);
     const rtl = getComputedStyle(box).direction === 'rtl' ? -1 : 1;
+    endScrollOnMenu(box);
     box.scrollBy({ behavior: 'smooth', left: direction * rtl * visible * 0.8 });
   };
 
