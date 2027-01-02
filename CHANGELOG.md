@@ -20,6 +20,10 @@ publishes the section as the GitHub release notes.
 
 - With row pinning in the modes that move pinned rows to the top or the bottom (`top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`), only the last row of the table now has no bottom line, on Base UI, Radix UI and React Aria. Before, the line between two rows could be missing and the line at the end of the table could be double (D53).
 
+#### Spec 32 Pinned rows that do not fit
+
+- When the head, the sticky footer and the pinned rows together do not fit in the table box, the pinned rows are no longer sticky and scroll with the table, so every row can be reached, in every row pinning mode, on Base UI, Radix UI and React Aria. Before, rows were covered at every scroll position: 15 rows pinned to each end of 30 showed 14 (D55).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
