@@ -446,7 +446,15 @@ export const ST_ColumnActionMenu = <TData extends ST_RowData>({
   if (trigger) {
     return (
       <DropdownMenu open={isTriggerOpen} onOpenChange={setTriggerOpen}>
-        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          asChild
+          onClick={(event) => {
+            // Radix opens on a pointer or a key, not on a click without one.
+            if (event.detail === 0) setTriggerOpen(true);
+          }}
+        >
+          {trigger}
+        </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
           onCloseAutoFocus={(event) => {
