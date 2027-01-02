@@ -221,7 +221,13 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
                   indeterminateIcon={table.options.icons.IndeterminateIcon}
                   {...commonProps}
                   onPressStart={(e) => {
-                    pressRef.current = e;
+                    // The click after a key starts a second press; in Firefox it
+                    // has no Shift key, so the press of the key is kept.
+                    if (
+                      e.pointerType !== 'virtual' ||
+                      pressRef.current?.pointerType !== 'keyboard'
+                    )
+                      pressRef.current = e;
                     checkboxProps?.onPressStart?.(e);
                   }}
                   // Not in onClick: React Aria calls that twice for one Space.
