@@ -1,5 +1,5 @@
-import { type MouseEvent, useState } from 'react';
-import { type FocusableElement } from 'react-aria-components';
+import { type MouseEvent, useRef, useState } from 'react';
+import { type FocusableElement, type PressEvent } from 'react-aria-components';
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { ST_Tooltip } from '@/components/ui-aria/shadcn-table/components/buttons/ST_Tooltip';
@@ -64,6 +64,8 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
   // The control's own hover and focus open the standalone tooltip.
   const [tooltipOpen, setTooltipOpen] = useState(false);
 
+  const pressRef = useRef<PressEvent | null>(null);
+
   const getAllRowsSelected = () =>
     selectAllMode === 'page'
       ? table.getIsAllPageRowsSelected()
@@ -117,8 +119,6 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
         isLoading ||
         (row && !row.getCanSelect()) ||
         row?.id === 'st-row-create',
-      // React Aria change callbacks carry no DOM event (shiftKey), so selection
-      // runs in onClick.
       ...checkboxProps,
       onHoverStart: (e) => {
         setTooltipOpen(true);
@@ -142,8 +142,9 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
         e.stopPropagation();
         // A press closes the bubble, as in React Aria's TooltipTrigger.
         setTooltipOpen(false);
-        // A checked radio stays checked on click, as a native radio does.
-        if (!(enableMultiRowSelection === false && getIsChecked())) {
+        // The radio has no onChange of its own. A checked radio stays checked on
+        // click, as a native radio does.
+        if (enableMultiRowSelection === false && !getIsChecked()) {
           // The handlers read only target, shiftKey and nativeEvent.
           if (selectAll) onSelectAllChange(e as MouseEvent<HTMLButtonElement>);
           else onSelectionChange!(e as MouseEvent<HTMLTableRowElement>);
@@ -219,6 +220,25 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
                 <ST_Checkbox
                   indeterminateIcon={table.options.icons.IndeterminateIcon}
                   {...commonProps}
+                  onPressStart={(e) => {
+                    pressRef.current = e;
+                    checkboxProps?.onPressStart?.(e);
+                  }}
+                  // Not in onClick: React Aria calls that twice for one Space.
+                  onChange={(isSelected) => {
+                    const press = pressRef.current;
+                    pressRef.current = null;
+                    // A form reset calls this with no press and selects nothing.
+                    if (press) {
+                      const event = {
+                        nativeEvent: new window.MouseEvent('click', press),
+                        shiftKey: press.shiftKey,
+                      } as MouseEvent<HTMLElement>;
+                      if (selectAll) onSelectAllChange(event, isSelected);
+                      else onSelectionChange!(event, isSelected);
+                    }
+                    checkboxProps?.onChange?.(isSelected);
+                  }}
                   // React Aria keeps `isIndeterminate` as its own flag beside
                   // `isSelected`, so it goes after the spread.
                   // getIsSomeRowsSelected and getIsSomeSelected include the
