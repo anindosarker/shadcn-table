@@ -91,6 +91,8 @@ export const cellKeyboardShortcuts = <TData extends ST_RowData = ST_RowData>({
   if (cellValue && isWinCtrlMacMeta(event) && event.key === 'c') {
     navigator.clipboard.writeText(cellValue);
   } else if (['Enter', ' '].includes(event.key)) {
+    // A control inside the cell gets its own key.
+    if (event.target !== currentCell) return;
     if (cell?.column?.id === 'st-row-select') {
       event.preventDefault();
       getST_RowSelectionHandler({

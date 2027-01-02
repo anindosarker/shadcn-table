@@ -7,6 +7,20 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Changed
+
+#### Spec 33 Keys of controls in a cell
+
+- `Enter` on a focused checkbox no longer selects the row on Base UI and Radix UI; `Space` does, as in the stock checkbox (D56).
+
+### Fixed
+
+#### Spec 33 Keys of controls in a cell
+
+- `Enter` and `Space` on a focused button or checkbox inside a cell now go to that control, on Base UI, Radix UI and React Aria (D56). The button that pins a row to the top pins it to the top; before, the row went to the bottom on Base UI and Radix UI. The column actions button and the header name button open their menu and sort nothing. A checkbox changes one time on `Space`. The expand button runs its own handler, with the `onClick` of `stExpandButtonProps`.
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
