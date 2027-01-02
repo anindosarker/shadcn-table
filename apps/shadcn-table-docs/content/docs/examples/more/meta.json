@@ -396,6 +396,7 @@
     "features-row-pinning--row-pinning-sticky-with-virtualization",
     "features-row-pinning--row-pinning-top-with-virtualization",
     "features-row-pinning--row-and-column-pinning",
+    "features-row-pinning--every-row-pinned",
     "---Features/Row Pinning On Select---",
     "features-row-pinning-on-select--shift-range-internal-state",
     "features-row-pinning-on-select--shift-range-controlled-state",

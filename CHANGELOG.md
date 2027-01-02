@@ -7,6 +7,18 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## 1.1.8 - 2027-01-02
+
+### Fixed
+
+#### Spec 25 Pinned rows and the empty message
+
+- A table that shows pinned rows no longer shows "No records to display" or "No results found" under them in the row pinning modes `top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`; the message shows only when the table shows no row at all, as in the sticky modes (D49).
+
+#### Spec 26 Menu anchor after a cancelled animation
+
+- A menu that opens from a button inside a popover now finds its place again when the animation of the popover is cancelled, on Base UI, Radix UI and React Aria. Before, it could stay about 10 px from its button on React Aria (D50).
+
 ## 1.1.7 - 2027-01-01
 
 ### Fixed
