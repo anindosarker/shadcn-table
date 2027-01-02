@@ -608,6 +608,23 @@ const expectNoGapBetweenRows = (canvasElement: HTMLElement) =>
     return row;
   });
 
+/** The cells of the last row have no bottom line, those of every other row do. */
+const expectOnlyLastRowWithoutBottomLine = (canvasElement: HTMLElement) => {
+  const rows = bodyRows(canvasElement);
+  const bottomLines = rows.map((row) =>
+    [
+      ...new Set(
+        [...row.querySelectorAll('td')].map(
+          (cell) => getComputedStyle(cell).borderBottomWidth,
+        ),
+      ),
+    ].join(' and '),
+  );
+  expect(bottomLines).toEqual(
+    rows.map((_, index) => (index === rows.length - 1 ? '0px' : '1px')),
+  );
+};
+
 EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
   const pinnedRows = () =>
     canvasElement.querySelectorAll('tbody tr[data-pinned]');
@@ -631,6 +648,7 @@ EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
         });
         await userEvent.click(index === 2 ? buttons.at(-1)! : buttons[0]!);
         await waitFor(() => expect(pinnedRows()).toHaveLength(index + 1));
+        expectOnlyLastRowWithoutBottomLine(canvasElement);
       }
       expectNoEmptyMessage(canvasElement);
       expect(bodyRows(canvasElement)).toHaveLength(fewRows.length);
