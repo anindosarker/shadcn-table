@@ -42,33 +42,73 @@ export const renderColumnIcon = (
 /** Marks the table while a column size reset transitions the cell widths. */
 export const ST_SIZE_RESETTING_ATTR = 'data-size-resetting';
 
+/** The newest reset of each marked table: the one that clears the mark. */
+const latestSizeReset = new WeakMap<HTMLTableElement, symbol>();
+
+const isCellWidthTransition = (animation: Animation) => {
+  const { transitionProperty } = animation as CSSTransition;
+  const effect = animation.effect as KeyframeEffect | null;
+  return (
+    (transitionProperty === 'width' || transitionProperty === 'min-width') &&
+    !!effect?.target?.matches('td, th')
+  );
+};
+
 /**
- * `column.resetSize()`, animated (D5): when the width will change and motion
- * is allowed, marks the table with `ST_SIZE_RESETTING_ATTR` so the cells
- * transition their width, and clears the mark on the width `transitionend`.
+ * `column.resetSize()`, animated (D5); on a group column it resets every
+ * column a drag of the group's edge resizes (D52). When a width will change
+ * and motion is allowed, marks the table with `ST_SIZE_RESETTING_ATTR` so the
+ * cells transition their width, and clears the mark once those transitions
+ * have ended or were cancelled, or on the next frame when none runs.
  */
 export const resetColumnSizeAnimated = <TData extends ST_RowData>(
   column: ST_Column<TData>,
 ) => {
-  const tableElement = column.table.refs.tableRef.current;
-  const defaultSize =
-    column.columnDef.size ?? column.table.options.defaultColumn?.size;
+  const { table } = column;
+  const tableElement = table.refs.tableRef.current;
+  // A resize drag stores a width for each of these, the groups included.
+  const columns = [
+    column,
+    ...table
+      .getFlatHeaders()
+      .filter((header) => header.column.id === column.id)
+      .flatMap((header) => header.getLeafHeaders())
+      .map((header) => header.column),
+  ];
+  const columnIds = new Set(columns.map(({ id }) => id));
+  const willMove = columns.some((col) => {
+    if (col.columns?.length) return false;
+    // The defaults are those of `getSize()`, for a size set to undefined.
+    const {
+      maxSize = Number.MAX_SAFE_INTEGER,
+      minSize = 20,
+      size = 150,
+    } = col.columnDef;
+    return col.getSize() !== Math.min(Math.max(minSize, size), maxSize);
+  });
   const reducedMotion =
     typeof window !== 'undefined' &&
     !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (tableElement && column.getSize() !== defaultSize && !reducedMotion) {
+  if (tableElement && willMove && !reducedMotion) {
+    const reset = Symbol();
+    latestSizeReset.set(tableElement, reset);
     tableElement.setAttribute(ST_SIZE_RESETTING_ATTR, '');
-    // Other transitions bubble here too (colors on buttons); only the cell
-    // width ends the reset.
-    const handleTransitionEnd = (event: TransitionEvent) => {
-      if (event.propertyName !== 'width' && event.propertyName !== 'min-width')
-        return;
-      tableElement.removeAttribute(ST_SIZE_RESETTING_ATTR);
-      tableElement.removeEventListener('transitionend', handleTransitionEnd);
-    };
-    tableElement.addEventListener('transitionend', handleTransitionEnd);
+    // By the next frame React has rendered the new widths.
+    requestAnimationFrame(async () => {
+      const transitions =
+        tableElement
+          .getAnimations?.({ subtree: true })
+          .filter(isCellWidthTransition) ?? [];
+      await Promise.allSettled(transitions.map(({ finished }) => finished));
+      if (latestSizeReset.get(tableElement) === reset)
+        tableElement.removeAttribute(ST_SIZE_RESETTING_ATTR);
+    });
   }
-  column.resetSize();
+  table.setColumnSizing((old) =>
+    Object.fromEntries(
+      Object.entries(old).filter(([id]) => !columnIds.has(id)),
+    ),
+  );
 };
 
 export const getColumnId = <TData extends ST_RowData>(

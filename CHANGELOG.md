@@ -16,6 +16,15 @@ publishes the section as the GitHub release notes.
 - On React Aria a menu opened while a scroll chevron still scrolled the table now opens at its button and stays there: the scroll ends when the menu opens. Before, the menu could stand up to 192 px from its button. The chevrons scroll as before when no menu opens (D51).
 - On React Aria a menu stays at its button after a window resize. Before, the filter mode menu of the global search stood 100 px beside its button after the window became 100 px narrower (D51).
 
+#### Spec 29 Column width reset mark and group reset
+
+- A column width reset now always ends its animation mark, so the next drag of a column edge no longer lags behind the pointer. Before, the edge was up to 42 px behind after some resets (D52).
+- A double click on the edge of a group header now resets the widths of the columns under it. Before, it reset nothing (D52).
+
+#### Spec 30 Bottom line of the last row
+
+- With row pinning in the modes that move pinned rows to the top or the bottom (`top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`), only the last row of the table now has no bottom line, on Base UI, Radix UI and React Aria. Before, the line between two rows could be missing and the line at the end of the table could be double (D53).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
