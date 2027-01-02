@@ -118,6 +118,7 @@
     "features-column-resizing--column-resizing-layout-grid-grow-rtl",
     "features-column-resizing--resize-guides-meet-edge",
     "features-column-resizing--reset-size-animates",
+    "features-column-resizing--reset-size-below-minimum",
     "features-column-resizing--column-widened-on-load",
     "---Features/Creating---",
     "features-creating--create-row-index-top",
