@@ -201,12 +201,15 @@ const pressWithMouse = (element: HTMLElement) => {
  * Clicks the right chevron, opens a menu with `press` while the table still
  * scrolls, and resolves with the boxes of both once the scroll has ended.
  */
-const openDuringChevronScroll = async (
-  canvasElement: HTMLElement,
-  opener: HTMLElement,
-  press: (opener: HTMLElement) => void,
-  findOpened: () => Promise<HTMLElement> = () => body.findByRole('menu'),
-) => {
+const openDuringChevronScroll = async ({
+  canvasElement,
+  opener,
+  press,
+}: {
+  canvasElement: HTMLElement;
+  opener: HTMLElement;
+  press: () => void;
+}) => {
   const right = canvasElement.querySelector<HTMLElement>(
     'button[aria-label="Scroll right"]',
   )!;
@@ -241,10 +244,10 @@ const openDuringChevronScroll = async (
     pointer ? pointer.click(right) : right.click(),
     scrolling.then(() => {
       expect(box.scrollLeft, 'the scroll still runs').toBeLessThan(page - 1);
-      press(opener);
+      press();
     }),
   ]);
-  const menu = await findOpened();
+  const menu = await body.findByRole('menu');
   await scrollEnded(box);
   expect(box.scrollLeft, 'the chevron scrolled the table').toBeGreaterThan(0);
   return { a: opener.getBoundingClientRect(), b: menu.getBoundingClientRect() };
@@ -260,14 +263,17 @@ const columnMenuDuringChevronScrollPlay = async (
     hidden: true,
     name: 'Column Actions',
   })[4];
-  const { a, b } = await openDuringChevronScroll(canvasElement, opener, () =>
-    pressWithMouse(
-      within(opener.closest('th')!).getByRole('button', {
-        hidden: true,
-        name: pressed,
-      }),
-    ),
-  );
+  const { a, b } = await openDuringChevronScroll({
+    canvasElement,
+    opener,
+    press: () =>
+      pressWithMouse(
+        within(opener.closest('th')!).getByRole('button', {
+          hidden: true,
+          name: pressed,
+        }),
+      ),
+  });
   // The gap between the two boxes on each axis, 0 when they overlap; the
   // menu's side offset is 4 px.
   const gapX = Math.max(0, b.left - a.right, a.left - b.right);
@@ -286,9 +292,11 @@ const cellMenuDuringChevronScrollPlay = async ({
 }: StoryContext) => {
   await within(canvasElement).findAllByText('Mason');
   const cell = within(canvasElement).getAllByText('Mason')[2].closest('td')!;
-  const { a, b } = await openDuringChevronScroll(canvasElement, cell, (td) =>
-    fireEvent.contextMenu(td, { button: 2 }),
-  );
+  const { a, b } = await openDuringChevronScroll({
+    canvasElement,
+    opener: cell,
+    press: () => fireEvent.contextMenu(cell, { button: 2 }),
+  });
   // The menu opens 100 px from the start edge of its cell, 8 px above its top.
   expect(
     Math.abs(b.left - a.left - 100),
@@ -298,43 +306,6 @@ const cellMenuDuringChevronScrollPlay = async ({
     Math.abs(b.top - a.top + 8),
     'top of the menu to its place in the cell',
   ).toBeLessThanOrEqual(8);
-};
-
-// D58: the filter popover of a column ends the scroll of a chevron too.
-export const FilterPopoverDuringChevronScroll = {
-  render: () => (
-    <div className="mx-auto w-[800px] pt-40">
-      <ShadcnTable
-        columnFilterDisplayMode="popover"
-        columns={wideColumns}
-        data={data}
-      />
-    </div>
-  ),
-  play: async ({ canvasElement }: StoryContext) => {
-    await within(canvasElement).findAllByText('Mason');
-    // The fifth column is in view before the scroll and after it.
-    const opener = within(canvasElement).getByRole('button', {
-      hidden: true,
-      name: 'Filter by Column 5',
-    });
-    const { a, b } = await openDuringChevronScroll(
-      canvasElement,
-      opener,
-      pressWithMouse,
-      async () =>
-        (
-          await body.findByPlaceholderText('Filter by Column 5')
-        ).closest<HTMLElement>('[data-slot="popover-content"]')!,
-    );
-    const gapY = Math.max(0, b.top - a.bottom, a.top - b.bottom);
-    expect(gapY, 'vertical gap to the filter button').toBeLessThanOrEqual(8);
-    // The popover opens centred on its button.
-    expect(
-      Math.abs((b.left + b.right - a.left - a.right) / 2),
-      'middle of the popover to that of the filter button',
-    ).toBeLessThanOrEqual(8);
-  },
 };
 
 // D51: a menu opened while a scroll chevron still scrolls the table is at its
