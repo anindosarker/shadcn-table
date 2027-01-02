@@ -60,6 +60,11 @@ const expectPinned = (root: ParentNode, names: string[]) =>
 const bodyOrder = (root: ParentNode) =>
   Array.from(root.querySelectorAll('tbody tr')).map(rowFirstName);
 
+const expectNoEmptyMessage = (canvas: StoryContext['canvas']) =>
+  expect(
+    canvas.queryByText(/No records to display|No results found/)?.textContent,
+  ).toBeUndefined();
+
 const expectOrder = (root: ParentNode, names: string[]) =>
   waitFor(() => expect(bodyOrder(root)).toEqual(names));
 
@@ -190,6 +195,18 @@ const pinOnSelectPlay = async (context: StoryContext) => {
       ['Mason', 'Tom'].sort(),
     ),
   );
+  await context.step('Select all pins every row', async () => {
+    const selectAll = await canvas.findByRole('checkbox', {
+      name: 'Toggle select all',
+    });
+    await userEvent.click(selectAll);
+    await expectPinned(canvasElement, dataOrder);
+    expectNoEmptyMessage(canvas);
+    expect(bodyOrder(canvasElement)).toHaveLength(data.length);
+    await userEvent.click(selectAll);
+    await expectPinned(canvasElement, []);
+    await expectOrder(canvasElement, dataOrder);
+  });
 };
 
 const pinStory = (args: PinArgs) => ({
@@ -395,6 +412,15 @@ UnselectAllClearsHandPins.play = async ({
   await expectPinned(canvasElement, [...firstPage, 'Owen']);
   await userEvent.click(selectAll);
   await expectPinned(canvasElement, []);
+  // Page 1 fully pinned while page 2 still has rows of its own.
+  await userEvent.click(selectAll);
+  await expectPinned(canvasElement, firstPage);
+  expectNoEmptyMessage(canvas);
+  await expectOrder(canvasElement, firstPage);
+  await userEvent.click(
+    await canvas.findByRole('button', { name: 'Go to next page' }),
+  );
+  await expectOrder(canvasElement, dataOrder);
 };
 
 export const ProgrammaticToggleSelected = () => (
