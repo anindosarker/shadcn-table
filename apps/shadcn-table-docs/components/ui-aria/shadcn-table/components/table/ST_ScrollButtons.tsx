@@ -77,28 +77,24 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
     stopWatchingRef.current?.();
     const stopWatching = () => {
       menuButtons.disconnect();
-      cellMenu.unsubscribe();
       box.removeEventListener('scrollend', stopWatching);
       cancelRest?.();
     };
-    const end = () => {
+    // The anchor of the cell action menu is added to the box with its menu open.
+    const menuButtons = new MutationObserver((records) => {
+      const opened = records.some(({ addedNodes, target }) =>
+        [target, ...addedNodes].some(
+          (node) => node instanceof Element && node.matches(openMenuButton),
+        ),
+      );
+      if (!opened) return;
       stopWatching();
       endScroll(box);
-    };
-    const menuButtons = new MutationObserver((records) => {
-      const opened = records.some(
-        ({ target }) =>
-          target instanceof Element && target.matches(openMenuButton),
-      );
-      if (opened) end();
     });
     menuButtons.observe(box, {
       attributeFilter: ['aria-expanded'],
+      childList: true,
       subtree: true,
-    });
-    // The cell action menu opens on a right click and has no button.
-    const cellMenu = table.atoms.actionCell.subscribe((cell) => {
-      if (cell) end();
     });
     box.addEventListener('scrollend', stopWatching);
     const cancelRest =

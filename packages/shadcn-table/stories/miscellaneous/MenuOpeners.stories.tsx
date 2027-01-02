@@ -198,18 +198,13 @@ const pressWithMouse = (element: HTMLElement) => {
 };
 
 /**
- * Clicks the right chevron, opens a menu with `press` while the table still
- * scrolls, and resolves with the boxes of both once the scroll has ended.
+ * Clicks the right chevron, calls `press` while the table still scrolls, and
+ * resolves with the scrolled box and the length of the whole scroll.
  */
-const openDuringChevronScroll = async ({
-  canvasElement,
-  opener,
-  press,
-}: {
-  canvasElement: HTMLElement;
-  opener: HTMLElement;
-  press: () => void;
-}) => {
+const pressDuringChevronScroll = async (
+  canvasElement: HTMLElement,
+  press: () => void,
+) => {
   const right = canvasElement.querySelector<HTMLElement>(
     'button[aria-label="Scroll right"]',
   )!;
@@ -247,6 +242,23 @@ const openDuringChevronScroll = async ({
       press();
     }),
   ]);
+  return { box, page };
+};
+
+/**
+ * Opens a menu with `press` during a chevron scroll and resolves with the boxes
+ * of the opener and the menu once the scroll has ended.
+ */
+const openDuringChevronScroll = async ({
+  canvasElement,
+  opener,
+  press,
+}: {
+  canvasElement: HTMLElement;
+  opener: HTMLElement;
+  press: () => void;
+}) => {
+  const { box } = await pressDuringChevronScroll(canvasElement, press);
   const menu = await body.findByRole('menu');
   await scrollEnded(box);
   expect(box.scrollLeft, 'the chevron scrolled the table').toBeGreaterThan(0);
@@ -308,6 +320,22 @@ const cellMenuDuringChevronScrollPlay = async ({
   ).toBeLessThanOrEqual(8);
 };
 
+const cellWithoutMenuDuringChevronScrollPlay = async ({
+  canvasElement,
+}: StoryContext) => {
+  await within(canvasElement).findAllByText('Mason');
+  const cell = within(canvasElement).getAllByText('Park')[2].closest('td')!;
+  const { box, page } = await pressDuringChevronScroll(canvasElement, () =>
+    fireEvent.contextMenu(cell, { button: 2 }),
+  );
+  await scrollEnded(box);
+  expect(body.queryByRole('menu')).toBeNull();
+  expect(
+    Math.abs(box.scrollLeft - page),
+    'end of the scroll to one page',
+  ).toBeLessThanOrEqual(2);
+};
+
 // D51: a menu opened while a scroll chevron still scrolls the table is at its
 // button, or in its cell, once the scroll has ended.
 export const ColumnActionsDuringChevronScroll = {
@@ -317,11 +345,15 @@ export const ColumnActionsDuringChevronScroll = {
         columns={wideColumns}
         data={data}
         enableCellActions
-        renderCellActionMenuItems={({ closeMenu }) => [
-          <DropdownMenuItem key="view" onClick={() => closeMenu()}>
-            View
-          </DropdownMenuItem>,
-        ]}
+        renderCellActionMenuItems={({ cell, closeMenu }) =>
+          cell.getValue() === 'Park'
+            ? []
+            : [
+                <DropdownMenuItem key="view" onClick={() => closeMenu()}>
+                  View
+                </DropdownMenuItem>,
+              ]
+        }
       />
     </div>
   ),
@@ -336,6 +368,10 @@ export const ColumnActionsDuringChevronScroll = {
     await remountStory();
     await context.step('Cell Menu', () =>
       cellMenuDuringChevronScrollPlay(context),
+    );
+    await remountStory();
+    await context.step('A Cell With No Menu Items', () =>
+      cellWithoutMenuDuringChevronScrollPlay(context),
     );
   },
 };
