@@ -249,19 +249,23 @@ const openDuringChevronScroll = async (
   return { a: opener.getBoundingClientRect(), b: menu.getBoundingClientRect() };
 };
 
-const columnMenuDuringChevronScrollPlay = async ({
-  canvasElement,
-}: StoryContext) => {
+const columnMenuDuringChevronScrollPlay = async (
+  { canvasElement }: StoryContext,
+  pressed: 'Column Actions' | 'Column 5 column menu',
+) => {
   await within(canvasElement).findAllByText('Mason');
   // The fifth column is in view before the scroll and after it.
   const opener = within(canvasElement).getAllByRole('button', {
     hidden: true,
     name: 'Column Actions',
   })[4];
-  const { a, b } = await openDuringChevronScroll(
-    canvasElement,
-    opener,
-    pressWithMouse,
+  const { a, b } = await openDuringChevronScroll(canvasElement, opener, () =>
+    pressWithMouse(
+      within(opener.closest('th')!).getByRole('button', {
+        hidden: true,
+        name: pressed,
+      }),
+    ),
   );
   // The gap between the two boxes on each axis, 0 when they overlap; the
   // menu's side offset is 4 px.
@@ -313,8 +317,12 @@ export const ColumnActionsDuringChevronScroll = {
     </div>
   ),
   play: async (context: StoryContext) => {
-    await context.step('Column Menu', () =>
-      columnMenuDuringChevronScrollPlay(context),
+    await context.step('Column Menu From Its Button', () =>
+      columnMenuDuringChevronScrollPlay(context, 'Column Actions'),
+    );
+    await remountStory();
+    await context.step('Column Menu From The Header Text', () =>
+      columnMenuDuringChevronScrollPlay(context, 'Column 5 column menu'),
     );
     await remountStory();
     await context.step('Cell Menu', () =>
