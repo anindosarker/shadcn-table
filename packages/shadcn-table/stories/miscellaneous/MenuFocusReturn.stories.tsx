@@ -1,12 +1,14 @@
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { type ST_ColumnDef, ShadcnTable } from '@/components/ui/shadcn-table';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import { type Meta, type StoryContext } from '@storybook/react-vite';
 import { UserIcon } from 'lucide-react';
+import { ST_BASE } from '../../.storybook/themes';
 
 // Each menu, on Escape, hands focus back to its opener: the column menu
 // chevron, the row actions button, the cell, the filter mode button and the
-// columns button.
+// columns button. A menu or popover opened without a pointer, by a key or by a
+// screen reader's click, takes the focus (D59).
 
 const meta: Meta = {
   title: 'Miscellaneous/Menu Focus Return',
@@ -146,5 +148,166 @@ export const FilterOptionMenu = {
       name: 'Change filter mode',
     });
     await expectFocusReturn(opener, click);
+  },
+};
+
+/** Trusted key presses in the Vitest run; Storybook itself has only `userEvent`. */
+const trustedKeyboard = () =>
+  (
+    globalThis as {
+      stBrowserUserEvent?: { keyboard: (text: string) => Promise<void> };
+    }
+  ).stBrowserUserEvent;
+
+const pressKeys = (keys: string) =>
+  (trustedKeyboard() ?? userEvent).keyboard(keys);
+
+/** Reads `userAgentData` as macOS: a Linux browser has no key for this shortcut. */
+const withMacPlatform = async (run: () => Promise<void>) => {
+  Object.defineProperty(navigator, 'userAgentData', {
+    configurable: true,
+    value: { platform: 'macOS' },
+  });
+  try {
+    await run();
+  } finally {
+    Reflect.deleteProperty(navigator, 'userAgentData');
+  }
+};
+
+const pressHeadCellShortcut = (cell: HTMLElement) =>
+  withMacPlatform(async () => {
+    if (trustedKeyboard()) await pressKeys('{Meta>}{Enter}{/Meta}');
+    // `userEvent` would send the keypress of Enter to the element that has
+    // the focus by then, and click it.
+    else fireEvent.keyDown(cell, { key: 'Enter', metaKey: true });
+  });
+
+/** Opens the column menu by a key, walks it and closes it, all by keys. */
+const expectMenuKeys = async ({
+  canvasElement,
+  getPressed,
+  open,
+}: {
+  canvasElement: HTMLElement;
+  getPressed: (cell: HTMLElement) => HTMLElement;
+  open: (pressed: HTMLElement) => Promise<void>;
+}) => {
+  const body = within(document.body);
+  await waitForRows(canvasElement);
+  const cell = canvasElement.querySelector('th') as HTMLElement;
+  const pressed = getPressed(cell);
+  const menuButton = within(cell).getByRole('button', {
+    name: 'Column Actions',
+  });
+  pressed.focus();
+  expect(document.activeElement).toBe(pressed);
+  await open(pressed);
+  const menu = await body.findByRole('menu');
+  await waitFor(() =>
+    expect(document.activeElement?.closest('[role="menu"]')).toBe(menu),
+  );
+  const items = within(menu).getAllByRole('menuitem');
+  const index = items.indexOf(document.activeElement as HTMLElement);
+  await pressKeys('{ArrowDown}');
+  await waitFor(() =>
+    expect(items.indexOf(document.activeElement as HTMLElement)).toBe(
+      index + 1,
+    ),
+  );
+  await pressKeys('{Escape}');
+  await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+  await waitFor(() =>
+    expect([menuButton, pressed]).toContain(document.activeElement),
+  );
+};
+
+export const ColumnMenuByKeyboard = {
+  render: () => <ShadcnTable columns={columns} data={data} />,
+  play: async ({ canvasElement, step }: StoryContext) => {
+    await step('Ctrl or Cmd with Enter on a head cell', () =>
+      expectMenuKeys({
+        canvasElement,
+        getPressed: (cell) => cell,
+        open: pressHeadCellShortcut,
+      }),
+    );
+    await remountStory();
+    await step('Enter on the header name', () =>
+      expectMenuKeys({
+        canvasElement,
+        getPressed: (cell) =>
+          within(cell).getByRole('button', { name: 'First Name column menu' }),
+        open: () => pressKeys('{Enter}'),
+      }),
+    );
+  },
+};
+
+const POPUP =
+  '[data-slot="dropdown-menu-content"], [data-slot="popover-content"]';
+
+const openerNames = [
+  'Column Actions',
+  'Row Actions',
+  'Show/Hide columns',
+  'Change filter mode',
+  'Sort',
+  'Filter',
+  'View settings',
+];
+
+export const ClickWithoutPointer = {
+  render: () => (
+    <>
+      <ShadcnTable
+        columns={columns}
+        data={data}
+        enableRowActions
+        renderRowActionMenuItems={({ closeMenu }) => [
+          <DropdownMenuItem key="view" onClick={() => closeMenu()}>
+            View
+          </DropdownMenuItem>,
+        ]}
+      />
+      <ShadcnTable
+        columnFilterDisplayMode="subheader"
+        columns={columns}
+        data={data}
+        enableColumnFilterModes
+        enableSortPopover={false}
+        enableViewSettings={false}
+        initialState={{ showColumnFilters: true }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }: StoryContext) => {
+    const focusOutside: string[] = [];
+    for (const name of openerNames) {
+      await waitForRows(canvasElement);
+      const [opener] = within(canvasElement).getAllByRole('button', { name });
+      opener.focus();
+      // A menu button of Radix UI opens on a pointer or a key, not on a click
+      // alone.
+      if (
+        ST_BASE === 'radix' &&
+        opener.getAttribute('aria-haspopup') === 'menu'
+      )
+        await pressKeys('{Enter}');
+      else opener.click();
+      const popup = await waitFor(() => {
+        const element = document.body.querySelector(POPUP);
+        expect(element).not.toBeNull();
+        return element as Element;
+      });
+      await waitFor(() =>
+        expect(popup.contains(document.activeElement)).toBe(true),
+      ).catch(() => focusOutside.push(name));
+      await remountStory();
+      await waitFor(() =>
+        expect(document.body.querySelector(POPUP)).toBeNull(),
+      );
+    }
+    expect(focusOutside).toEqual([]);
   },
 };

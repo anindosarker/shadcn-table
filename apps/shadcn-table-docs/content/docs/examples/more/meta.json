@@ -584,6 +584,8 @@
     "miscellaneous-menu-focus-return--row-action-menu",
     "miscellaneous-menu-focus-return--cell-action-menu",
     "miscellaneous-menu-focus-return--filter-option-menu",
+    "miscellaneous-menu-focus-return--column-menu-by-keyboard",
+    "miscellaneous-menu-focus-return--click-without-pointer",
     "---Miscellaneous/Menu Openers---",
     "miscellaneous-menu-openers--column-actions",
     "miscellaneous-menu-openers--row-actions",
