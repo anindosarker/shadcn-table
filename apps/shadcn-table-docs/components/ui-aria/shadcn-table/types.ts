@@ -448,11 +448,13 @@ export interface ST_Localization {
   of: string;
   or: string;
   pin: string;
+  pinToBottom?: string;
   pinToEnd?: string;
   pinToLeft: string;
   pinToRight: string;
   pinToStart?: string;
   pinToToolbar?: string;
+  pinToTop?: string;
   rangeSummary?: string;
   removeFilter?: string;
   removeSortOn?: string;
