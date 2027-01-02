@@ -7,6 +7,15 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 29 Column width reset mark and group reset
+
+- A column width reset now always ends its animation mark, so the next drag of a column edge no longer lags behind the pointer. Before, the edge was up to 42 px behind after some resets (D52).
+- A double click on the edge of a group header now resets the widths of the columns under it. Before, it reset nothing (D52).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
