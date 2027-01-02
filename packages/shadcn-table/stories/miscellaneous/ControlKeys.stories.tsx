@@ -1,6 +1,7 @@
 import { type ST_ColumnDef, ShadcnTable } from '@/components/ui/shadcn-table';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { type Meta, type StoryContext } from '@storybook/react-vite';
+import { useState } from 'react';
 import { UserIcon } from 'lucide-react';
 import { ST_BASE } from '../../.storybook/themes';
 
@@ -174,31 +175,37 @@ export const HeaderNameButton = {
   ),
 };
 
-const onRowCheckboxChange = fn();
+const RowCheckboxTable = () => {
+  const [changes, setChanges] = useState<boolean[]>([]);
+  const onChange = (checked: boolean) =>
+    setChanges((previous) => [...previous, checked]);
+  return (
+    <>
+      <p>Changes: {changes.join(', ')}</p>
+      <ShadcnTable
+        columns={columns}
+        data={data}
+        enableRowSelection
+        stSelectCheckboxProps={
+          ST_BASE === 'aria' ? { onChange } : { onCheckedChange: onChange }
+        }
+      />
+    </>
+  );
+};
 
 export const RowCheckbox = {
-  render: () => (
-    <ShadcnTable
-      columns={columns}
-      data={data}
-      enableRowSelection
-      stSelectCheckboxProps={{
-        [ST_BASE === 'aria' ? 'onChange' : 'onCheckedChange']:
-          onRowCheckboxChange,
-      }}
-    />
-  ),
+  render: () => <RowCheckboxTable />,
   play: async ({ canvasElement }: StoryContext) => {
-    onRowCheckboxChange.mockClear();
     const changes = () =>
-      onRowCheckboxChange.mock.calls.map(([value]) => value);
+      within(canvasElement).getByText(/^Changes:/).textContent;
     await waitForRows(canvasElement);
     await press(checkboxOf(canvasElement, 'Lily'), ' ');
     await waitFor(() => expect(checkedRows(canvasElement)).toEqual(['Lily']));
-    expect(changes()).toEqual([true]);
+    await waitFor(() => expect(changes()).toBe('Changes: true'));
     await press(checkboxOf(canvasElement, 'Lily'), ' ');
     await waitFor(() => expect(checkedRows(canvasElement)).toEqual([]));
-    expect(changes()).toEqual([true, false]);
+    await waitFor(() => expect(changes()).toBe('Changes: true, false'));
   },
 };
 
