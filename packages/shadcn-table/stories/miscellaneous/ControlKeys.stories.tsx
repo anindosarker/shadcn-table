@@ -174,16 +174,31 @@ export const HeaderNameButton = {
   ),
 };
 
+const onRowCheckboxChange = fn();
+
 export const RowCheckbox = {
   render: () => (
-    <ShadcnTable columns={columns} data={data} enableRowSelection />
+    <ShadcnTable
+      columns={columns}
+      data={data}
+      enableRowSelection
+      stSelectCheckboxProps={{
+        [ST_BASE === 'aria' ? 'onChange' : 'onCheckedChange']:
+          onRowCheckboxChange,
+      }}
+    />
   ),
   play: async ({ canvasElement }: StoryContext) => {
+    onRowCheckboxChange.mockClear();
+    const changes = () =>
+      onRowCheckboxChange.mock.calls.map(([value]) => value);
     await waitForRows(canvasElement);
     await press(checkboxOf(canvasElement, 'Lily'), ' ');
     await waitFor(() => expect(checkedRows(canvasElement)).toEqual(['Lily']));
+    expect(changes()).toEqual([true]);
     await press(checkboxOf(canvasElement, 'Lily'), ' ');
     await waitFor(() => expect(checkedRows(canvasElement)).toEqual([]));
+    expect(changes()).toEqual([true, false]);
   },
 };
 
