@@ -230,6 +230,14 @@ export const ST_SelectCheckbox = <TData extends ST_RowData>({
                       pressRef.current = e;
                     checkboxProps?.onPressStart?.(e);
                   }}
+                  onPressEnd={(e) => {
+                    // The change of a press comes in the same task.
+                    const press = pressRef.current;
+                    setTimeout(() => {
+                      if (pressRef.current === press) pressRef.current = null;
+                    });
+                    checkboxProps?.onPressEnd?.(e);
+                  }}
                   // Not in onClick: React Aria calls that twice for one Space.
                   onChange={(isSelected) => {
                     const press = pressRef.current;
