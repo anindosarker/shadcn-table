@@ -22,6 +22,7 @@ export interface ST_TableBodyRowProps<TData extends ST_RowData>
   /** false drops the hover background. Default true. */
   hover?: boolean;
   numRows?: number;
+  /** The sticky stacking order. Without it a pinned row is not sticky. */
   pinnedRowIds?: string[];
   row: ST_Row<TData>;
   rowVirtualizer?: ST_RowVirtualizer;
@@ -193,9 +194,9 @@ export const ST_TableBodyRow = <TData extends ST_RowData>({
 
         const rowHeight = customRowHeight || defaultRowHeight;
 
-        // With more sticky pinned rows than the scrollport holds, the bottom
-        // inset pulls a row up over the head. Dropping it keeps the row at its
-        // flow position below the head, sticking at the top inset on scroll.
+        // With more pinned rows than the scrollport holds, ST_TableBody hands
+        // over no `pinnedRowIds` and no row is sticky. Virtual rows get them
+        // always, and the bottom inset would pull one up over the head.
         const pinnedStackOverflows = getPinnedStackOverflows({
           pinnedCount: pinnedRowIds?.length ?? 0,
           rowHeight,
@@ -203,7 +204,9 @@ export const ST_TableBodyRow = <TData extends ST_RowData>({
         });
 
         const isSticky =
-          !!rowPinningDisplayMode?.includes('sticky') && !!isRowPinned;
+          !!rowPinningDisplayMode?.includes('sticky') &&
+          !!isRowPinned &&
+          !!pinnedRowIds;
         // A sticky pinned virtual row sits in its own grid track instead of
         // being placed by offset, so it sticks like a row without
         // virtualization.

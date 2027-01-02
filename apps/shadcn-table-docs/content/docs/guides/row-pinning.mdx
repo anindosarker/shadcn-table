@@ -47,6 +47,8 @@ const table = useShadcnTable({
 - `select-top` - This statically pins selected rows to the top of the table upon pinning. (alternative pinning UI)
 - `select-bottom` - This statically pins selected rows to the bottom of the table upon pinning. (alternative pinning UI)
 
+In every mode, when the pinned rows do not fit in the table together with the head and a sticky footer, they are not sticky. They scroll with the table, so every row can be reached, and they stick again as soon as they fit.
+
 ## Sticky Row Pinning
 
 By default, the row pinning feature will add a position sticky style to the pinned rows. This means that the pinned rows will stay in place if the row is already in view. However, the rows will stay in view as the user scrolls up or down.
