@@ -281,33 +281,48 @@ export const ClickWithoutPointer = {
       />
     </>
   ),
-  play: async ({ canvasElement }: StoryContext) => {
+  play: async ({ canvasElement, step }: StoryContext) => {
     const focusOutside: string[] = [];
-    for (const name of openerNames) {
-      await waitForRows(canvasElement);
-      const [opener] = within(canvasElement).getAllByRole('button', { name });
-      opener.focus();
-      // A menu button of Radix UI opens on a pointer or a key, not on a click
-      // alone.
-      if (
-        ST_BASE === 'radix' &&
-        opener.getAttribute('aria-haspopup') === 'menu'
-      )
-        await pressKeys('{Enter}');
-      else opener.click();
-      const popup = await waitFor(() => {
-        const element = document.body.querySelector(POPUP);
-        expect(element).not.toBeNull();
-        return element as Element;
-      });
-      await waitFor(() =>
-        expect(popup.contains(document.activeElement)).toBe(true),
-      ).catch(() => focusOutside.push(name));
-      await remountStory();
-      await waitFor(() =>
-        expect(document.body.querySelector(POPUP)).toBeNull(),
+    const openEach = async (names: string[]) => {
+      for (const name of names) {
+        await waitForRows(canvasElement);
+        const [opener] = within(canvasElement).getAllByRole('button', { name });
+        opener.focus();
+        // A menu button of Radix UI opens on a pointer or a key, not on a click
+        // alone.
+        if (
+          ST_BASE === 'radix' &&
+          opener.getAttribute('aria-haspopup') === 'menu'
+        )
+          await pressKeys('{Enter}');
+        else opener.click();
+        const popup = await waitFor(() => {
+          const element = document.body.querySelector(POPUP);
+          expect(element).not.toBeNull();
+          return element as Element;
+        });
+        await waitFor(() =>
+          expect(popup.contains(document.activeElement)).toBe(true),
+        ).catch(() => focusOutside.push(name));
+        await remountStory();
+        await waitFor(() =>
+          expect(document.body.querySelector(POPUP)).toBeNull(),
+        );
+      }
+      expect(focusOutside).toEqual([]);
+    };
+    await step('Each opener', () => openEach(openerNames));
+    // With the React root on the document (Next.js), React Aria reads the click
+    // after the capture handlers of the table. This second click, seen only by
+    // listeners on the document, stands for it.
+    const readAgain = () => document.dispatchEvent(new MouseEvent('click'));
+    canvasElement.addEventListener('click', readAgain, true);
+    try {
+      await step('React Aria reads the click after the table', () =>
+        openEach(['Column Actions', 'Sort']),
       );
+    } finally {
+      canvasElement.removeEventListener('click', readAgain, true);
     }
-    expect(focusOutside).toEqual([]);
   },
 };

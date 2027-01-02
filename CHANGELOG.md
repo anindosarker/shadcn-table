@@ -50,6 +50,11 @@ publishes the section as the GitHub release notes.
 
 - A pin button now says what it does, in its name and its tooltip, on Base UI, Radix UI and React Aria: "Pin to top" and "Pin to bottom" in the row pinning mode `top-and-bottom`, and "Unpin" on a pinned row. Before, the name was always "Pin", so a screen reader could not tell the two buttons apart (D56).
 
+#### Spec 33 Focus in a menu opened by the keyboard
+
+- On React Aria a menu, popover or select of the table that is opened by the keyboard or by a screen reader now gets the focus: the arrow keys move in it, and `Escape` closes it. Before, `Ctrl` or `Cmd` with `Enter` on a column header, or a screen reader's click on most buttons of the table, opened the menu and left the focus on the page (D59).
+- On Radix UI `Ctrl` or `Cmd` with `Enter` on a focused column header now opens the column menu, as on Base UI and React Aria. Before, it opened nothing (D59).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed

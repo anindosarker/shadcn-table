@@ -6,7 +6,10 @@ import { RadioGroup } from '@/components/ui/radio-group';
 import { useST_ColumnVirtualizer } from '@/components/ui/shadcn-table/hooks/useST_ColumnVirtualizer';
 import { useST_ComposedRef } from '@/components/ui/shadcn-table/hooks/useST_ComposedRef';
 import { type TableProps } from '@/components/ui/shadcn-table/types';
-import { parseCSSVarId } from '@/components/ui/shadcn-table/shared/utils/style.utils';
+import {
+  captureVirtualClick,
+  parseCSSVarId,
+} from '@/components/ui/shadcn-table/shared/utils/style.utils';
 import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 import {
   Memo_ST_TableBody,
@@ -110,6 +113,7 @@ export const ST_Table = ({ ...rest }: ST_TableProps) => {
   const tableElement = (
     <table
       {...tableProps}
+      onClickCapture={captureVirtualClick(tableProps.onClickCapture)}
       ref={attachTableRef}
       style={{
         ...columnSizeVars,

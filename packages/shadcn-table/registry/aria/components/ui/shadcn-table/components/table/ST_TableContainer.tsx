@@ -8,6 +8,7 @@ import {
 import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { type DivProps } from '@/components/ui/shadcn-table/types';
+import { captureVirtualClick } from '@/components/ui/shadcn-table/shared/utils/style.utils';
 import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 import { ST_Table } from '@/components/ui/shadcn-table/components/table/ST_Table';
 import { ST_ScrollButtons } from '@/components/ui/shadcn-table/components/table/ST_ScrollButtons';
@@ -165,6 +166,9 @@ export const ST_TableContainer = ({ ...rest }: ST_TableContainerProps) => {
               aria-busy={loading}
               aria-describedby={loading ? 'st-progress' : undefined}
               {...tableContainerProps}
+              onClickCapture={captureVirtualClick(
+                tableContainerProps.onClickCapture,
+              )}
               ref={attachRef}
               style={{ maxHeight, ...tableContainerProps?.style }}
               className={cn(

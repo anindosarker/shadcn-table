@@ -1,4 +1,11 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEventHandler,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { setInteractionModality } from 'react-aria-components';
 import { cn } from '@/lib/utils';
 import { type ST_TooltipProps } from '@/components/ui/shadcn-table/components/buttons/ST_Tooltip';
 import {
@@ -42,6 +49,33 @@ export const useCollapsingChildren = (isExpanded: boolean) => {
   }, [isCollapsing]);
   return { panelRef, showChildren: isExpanded || isCollapsing };
 };
+
+const handleVirtualClick = (event: Event) => {
+  const { buttons, detail, isTrusted, pointerType } = event as PointerEvent;
+  // React Aria's own test for a screen reader's click, `isVirtualClick`, which it does not export.
+  const isVirtual = pointerType
+    ? buttons === 1
+    : detail === 0 || (pointerType === '' && isTrusted);
+  if (isVirtual) setInteractionModality('keyboard');
+};
+
+/**
+ * After a screen reader's click, or a `click()` from code, React Aria moves the
+ * focus into a popup only when no transition runs on the page, which may never
+ * come; after a key it moves it at once. This makes such a click count as a key.
+ */
+export const captureVirtualClick =
+  <T extends HTMLElement>(
+    onClickCapture?: MouseEventHandler<T>,
+  ): MouseEventHandler<T> =>
+  (event) => {
+    // Read at the target: with the React root on the document (Next.js), React Aria's listener there runs after this one.
+    event.target.addEventListener('click', handleVirtualClick, {
+      capture: true,
+      once: true,
+    });
+    onClickCapture?.(event);
+  };
 
 export const parseCSSVarId = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '_');
 

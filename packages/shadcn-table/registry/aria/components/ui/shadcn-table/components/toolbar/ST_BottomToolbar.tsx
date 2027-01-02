@@ -4,6 +4,7 @@ import {
   type DivProps,
   type ST_RowData,
 } from '@/components/ui/shadcn-table/types';
+import { captureVirtualClick } from '@/components/ui/shadcn-table/shared/utils/style.utils';
 import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 import { ST_LinearProgressBar } from '@/components/ui/shadcn-table/components/toolbar/ST_LinearProgressBar';
 import { ST_TablePagination } from '@/components/ui/shadcn-table/components/toolbar/ST_TablePagination';
@@ -92,6 +93,7 @@ export const ST_BottomToolbar = <TData extends ST_RowData>({
   return (
     <div
       {...toolbarProps}
+      onClickCapture={captureVirtualClick(toolbarProps.onClickCapture)}
       ref={attachRef}
       className={cn(
         bottomToolbarVariants({ className: toolbarProps.className }),

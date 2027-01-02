@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { type DivProps } from '@/components/ui/shadcn-table/types';
+import { captureVirtualClick } from '@/components/ui/shadcn-table/shared/utils/style.utils';
 import { parseFromValuesOrFunc } from '@/components/ui/shadcn-table/shared/utils/utils';
 import { ST_BottomToolbar } from '@/components/ui/shadcn-table/components/toolbar/ST_BottomToolbar';
 import { ST_HeaderFilterEditor } from '@/components/ui/shadcn-table/components/toolbar/ST_HeaderFilterEditor';
@@ -71,6 +72,7 @@ const ST_TableLayoutContainer = ({
       onKeyDown={containerProps.onKeyDown}
       tabIndex={containerProps.tabIndex}
       {...layoutDivProps}
+      onClickCapture={captureVirtualClick(layoutDivProps.onClickCapture)}
       ref={attachRef}
       // The pending script marks the root before hydration.
       suppressHydrationWarning={!!storageKey || undefined}
