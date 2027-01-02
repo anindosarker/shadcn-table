@@ -31,17 +31,17 @@ const columns: ST_ColumnDef<Person>[] = [
 const body = within(document.body);
 
 /** Trusted key presses in the Vitest run; Storybook itself has only `userEvent`. */
-const realKeyboard = () =>
+const trustedKeyboard = () =>
   (
     globalThis as {
       stBrowserUserEvent?: { keyboard: (text: string) => Promise<void> };
     }
-  ).stBrowserUserEvent ?? userEvent;
+  ).stBrowserUserEvent;
 
 const press = async (element: HTMLElement, keys: string) => {
   element.focus();
   expect(document.activeElement).toBe(element);
-  await realKeyboard().keyboard(keys);
+  await (trustedKeyboard() ?? userEvent).keyboard(keys);
 };
 
 const waitForRows = (canvasElement: HTMLElement) =>
@@ -421,7 +421,10 @@ export const FocusedCell = {
           .getByRole('button', { name: 'Column Actions' })
           .addEventListener('click', onClick);
         await press(cell, '{Meta>}{Enter}{/Meta}');
-        expect(onClick).toHaveBeenCalledTimes(1);
+        // On React Aria the button takes the focus, and `userEvent` clicks it again.
+        if (ST_BASE === 'aria' && !trustedKeyboard())
+          expect(onClick).toHaveBeenCalled();
+        else expect(onClick).toHaveBeenCalledTimes(1);
         // Radix UI opens its menu on a pointer or a key, not on this click.
         if (ST_BASE !== 'radix') await body.findByRole('menu');
         expectNotSorted(canvasElement);
