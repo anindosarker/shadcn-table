@@ -663,6 +663,230 @@ EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
   }
 };
 
+const thirtyRows = data.slice(0, 30);
+
+const rowIds = (from: number, to: number) =>
+  thirtyRows.map((_, index) => `${index}`).slice(from, to);
+
+const tooManyPins = {
+  'top-and-bottom': { bottom: rowIds(25, 30), top: rowIds(0, 5) },
+  top: { bottom: [], top: rowIds(0, 20) },
+  sticky: { bottom: [], top: rowIds(0, 20) },
+};
+
+export const MorePinnedRowsThanFit = () => {
+  const [mode, setMode] = useState<keyof typeof tooManyPins>('top-and-bottom');
+  return (
+    <ShadcnTable
+      key={mode}
+      columns={columns}
+      data={thirtyRows}
+      enablePagination={false}
+      enableRowPinning
+      enableStickyHeader
+      initialState={{ rowPinning: tooManyPins[mode] }}
+      renderTopToolbarCustomActions={() => (
+        <div className="flex gap-2">
+          {(Object.keys(tooManyPins) as (keyof typeof tooManyPins)[]).map(
+            (pinMode) => (
+              <Button
+                key={pinMode}
+                onClick={() => setMode(pinMode)}
+                variant={pinMode === mode ? 'default' : 'outline'}
+              >
+                {pinMode}
+              </Button>
+            ),
+          )}
+        </div>
+      )}
+      rowPinningDisplayMode={mode}
+      stTableContainerProps={{ style: { maxHeight: '400px' } }}
+    />
+  );
+};
+
+/** Whether the whole row is in the scroll box and nothing covers it. */
+const isRowShown = (box: HTMLElement, row: HTMLElement) => {
+  const boxRect = box.getBoundingClientRect();
+  const boxTop = boxRect.top + box.clientTop;
+  const { bottom, height, top } = row.getBoundingClientRect();
+  return (
+    top >= boxTop - 1 &&
+    bottom <= boxTop + box.clientHeight + 1 &&
+    [0.1, 0.5, 0.9].every((part) =>
+      row.contains(
+        document.elementFromPoint(
+          boxRect.left + box.clientLeft + box.clientWidth / 2,
+          top + height * part,
+        ),
+      ),
+    )
+  );
+};
+
+/** The rows that no scroll position of the table box shows in full. */
+const rowsOutOfReach = (canvasElement: HTMLElement) => {
+  const box = scrollBox(canvasElement);
+  box.scrollIntoView({ block: 'center' });
+  const outOfReach = new Set(bodyRows(canvasElement));
+  const end = box.scrollHeight - box.clientHeight;
+  for (let scrollTop = 0; scrollTop < end + 12; scrollTop += 12) {
+    box.scrollTop = Math.min(scrollTop, end);
+    for (const row of outOfReach) {
+      if (isRowShown(box, row)) outOfReach.delete(row);
+    }
+  }
+  return [...outOfReach].map(
+    (row) =>
+      `row ${thirtyRows.findIndex(({ email }) => row.textContent?.includes(email))}`,
+  );
+};
+
+/** The pinned rows that stick, by themselves or with their body. */
+const stuckPinnedRows = (canvasElement: HTMLElement) =>
+  [
+    ...canvasElement.querySelectorAll<HTMLElement>('tbody tr[data-pinned]'),
+  ].filter((row) =>
+    [row, row.parentElement!].some(
+      (element) => getComputedStyle(element).position === 'sticky',
+    ),
+  );
+
+const expectEveryRowInReach = async (canvasElement: HTMLElement) => {
+  expect(bodyRows(canvasElement)).toHaveLength(thirtyRows.length);
+  await waitFor(() => expect(rowsOutOfReach(canvasElement)).toEqual([]), {
+    timeout: 3000,
+  });
+  expect(stuckPinnedRows(canvasElement)).toHaveLength(0);
+};
+
+// The head and the pinned rows together are higher than the 400px box.
+MorePinnedRowsThanFit.play = async ({
+  canvas,
+  canvasElement,
+  step,
+}: StoryContext) => {
+  for (const [mode, { bottom, top }] of Object.entries(tooManyPins)) {
+    await step(mode, async () => {
+      await userEvent.click(await canvas.findByRole('button', { name: mode }));
+      await waitFor(() =>
+        expect(
+          canvasElement.querySelectorAll('tbody tr[data-pinned]'),
+        ).toHaveLength(bottom.length + top.length),
+      );
+      await expectEveryRowInReach(canvasElement);
+      expectOnlyLastRowWithoutBottomLine(canvasElement);
+    });
+  }
+};
+
+/** Drag the lower right corner of the table box to change its height. */
+export const PinnedRowsFollowBoxHeight = () => (
+  <ShadcnTable
+    columns={columns}
+    data={thirtyRows}
+    enablePagination={false}
+    enableRowPinning
+    enableStickyHeader
+    initialState={{
+      rowPinning: { bottom: rowIds(27, 30), top: rowIds(0, 3) },
+    }}
+    rowPinningDisplayMode="top-and-bottom"
+    stTableContainerProps={{
+      style: { height: '400px', maxHeight: 'none', resize: 'vertical' },
+    }}
+  />
+);
+
+/**
+ * Rows 0 to 2 stack under the head and rows 27 to 29 at the lower edge, at the
+ * middle and at the end of the scroll.
+ */
+const expectSixPinnedRowsInView = async (canvasElement: HTMLElement) => {
+  const box = scrollBox(canvasElement);
+  for (const part of [0.5, 1]) {
+    await scrollTo(box, (box.scrollHeight - box.clientHeight) * part);
+    const boxBottom =
+      box.getBoundingClientRect().top + box.clientTop + box.clientHeight;
+    const headBottom = canvasElement
+      .querySelector('thead')!
+      .getBoundingClientRect().bottom;
+    const rects = [0, 1, 2, 27, 28, 29].map((index) =>
+      rowOf(canvasElement, index)!.getBoundingClientRect(),
+    );
+    const expectedTops = [
+      headBottom,
+      rects[0]!.bottom,
+      rects[1]!.bottom,
+      rects[4]!.top - rects[3]!.height,
+      rects[5]!.top - rects[4]!.height,
+      boxBottom - rects[5]!.height,
+    ];
+    rects.forEach(({ top }, index) =>
+      expect(Math.abs(top - expectedTops[index]!)).toBeLessThanOrEqual(2),
+    );
+  }
+  expect(stuckPinnedRows(canvasElement)).toHaveLength(6);
+};
+
+PinnedRowsFollowBoxHeight.play = async ({
+  canvasElement,
+  step,
+}: StoryContext) => {
+  await within(canvasElement).findAllByText(data[0]!.firstName);
+  const box = scrollBox(canvasElement);
+  await step('400px: the pinned rows fit and stay in view', async () => {
+    await expectSixPinnedRowsInView(canvasElement);
+  });
+  // The style is set on the element, so no render of the table runs the test.
+  await step('200px: they do not fit and scroll with the table', async () => {
+    box.style.height = '200px';
+    await expectEveryRowInReach(canvasElement);
+  });
+  await step('400px again: they stay in view again', async () => {
+    box.style.height = '400px';
+    await waitFor(() => expect(stuckPinnedRows(canvasElement)).toHaveLength(6));
+    await expectSixPinnedRowsInView(canvasElement);
+  });
+};
+
+const sixRows = data.slice(0, 6);
+
+export const PinnedRowsOfAnotherPageHidden = () => (
+  <ShadcnTable
+    columns={columns}
+    data={sixRows}
+    enableRowPinning
+    initialState={{
+      pagination: { pageIndex: 0, pageSize: 3 },
+      rowPinning: { bottom: ['0'], top: [] },
+    }}
+    keepPinnedRows={false}
+    rowPinningDisplayMode="bottom"
+  />
+);
+
+// On page 2 the bottom body is in the page with no row in it, so the last
+// center row ends the table.
+PinnedRowsOfAnotherPageHidden.play = async ({
+  canvas,
+  canvasElement,
+}: StoryContext) => {
+  await canvas.findAllByText(sixRows[0]!.firstName);
+  expect(bodyRows(canvasElement).at(-1)).toHaveAttribute('data-pinned');
+  expectOnlyLastRowWithoutBottomLine(canvasElement);
+  await userEvent.click(
+    canvas.getByRole('button', { name: 'Go to next page' }),
+  );
+  await waitFor(() =>
+    expect(bodyRows(canvasElement)[0]).toHaveTextContent(sixRows[3]!.email),
+  );
+  expect(bodyRows(canvasElement)).toHaveLength(3);
+  expect(canvasElement.querySelectorAll('tbody')).toHaveLength(2);
+  expectOnlyLastRowWithoutBottomLine(canvasElement);
+};
+
 RowPinningTopWithVirtualization.play = async ({
   canvas,
   canvasElement,
@@ -672,7 +896,7 @@ RowPinningTopWithVirtualization.play = async ({
   const pinnedRows = () =>
     canvasElement.querySelectorAll('tbody tr[data-pinned]');
   const centerBody = () =>
-    canvasElement.querySelector<HTMLElement>('tbody:not(.sticky)')!;
+    canvasElement.querySelector<HTMLElement>('tbody.relative')!;
   const centerRows = () => [
     ...centerBody().querySelectorAll<HTMLElement>('tr[data-index]'),
   ];
@@ -702,6 +926,28 @@ RowPinningTopWithVirtualization.play = async ({
     await userEvent.clear(search);
     await waitFor(() => expect(centerRows().length).toBeGreaterThan(0));
     await waitFor(() => expect(centerBody().style.height).toBe(height));
+  });
+
+  await step('More pinned rows than fit', async () => {
+    while (pinnedRows().length < 20) await pinFirstCenterRow();
+    await waitFor(() => expect(stuckPinnedRows(canvasElement)).toHaveLength(0));
+    const box = scrollBox(canvasElement);
+    box.scrollIntoView({ block: 'center' });
+    const outOfReach = new Set(data.map(({ email }) => email));
+    const end = box.scrollHeight - box.clientHeight;
+    for (let scrollTop = 0; scrollTop < end + 96; scrollTop += 96) {
+      await scrollTo(box, Math.min(scrollTop, end));
+      // The virtual rows of a scroll position render in the next frames.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      for (const row of bodyRows(canvasElement)) {
+        if (!isRowShown(box, row)) continue;
+        for (const email of outOfReach) {
+          if (row.textContent?.includes(email)) outOfReach.delete(email);
+        }
+      }
+    }
+    expect([...outOfReach]).toEqual([]);
+    await scrollTo(box, 0);
   });
 
   await step('Every row pinned, then one unpinned', async () => {
