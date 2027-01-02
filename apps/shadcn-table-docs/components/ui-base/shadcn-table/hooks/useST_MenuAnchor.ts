@@ -87,17 +87,18 @@ export const useST_MenuAnchor = ({
   useEffect(() => {
     if (!anchorEl) return;
     lastAnchorRef.current = anchorEl;
+    let lastRect = measured.rect;
     const moveAnchor = (isPlacedAgain: boolean) => {
       const rect = anchorEl.getBoundingClientRect();
-      setMeasured((last) =>
-        last.rect && isSameBox(last.rect, rect)
-          ? last
-          : {
-              anchor: anchorEl,
-              rect,
-              hasPadding: last.hasPadding !== isPlacedAgain,
-            },
-      );
+      // Tested outside the state update: React can render once more for an
+      // update that changes nothing.
+      if (lastRect && isSameBox(lastRect, rect)) return;
+      lastRect = rect;
+      setMeasured((last) => ({
+        anchor: anchorEl,
+        rect,
+        hasPadding: last.hasPadding !== isPlacedAgain,
+      }));
     };
     const measure = () => moveAnchor(false);
     const notePress = (event: PointerEvent) => {
@@ -166,6 +167,7 @@ export const useST_MenuAnchor = ({
         once: true,
       });
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the box is read once per opener; `lastRect` follows it from there
   }, [anchorEl]);
 
   const rect = measured.anchor === anchorEl ? measured.rect : undefined;
