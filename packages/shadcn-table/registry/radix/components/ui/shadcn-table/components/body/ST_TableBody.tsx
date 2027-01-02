@@ -4,6 +4,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useSelector } from '@tanstack/react-store';
@@ -41,12 +42,8 @@ const tableBodyVariants = cva(
   },
 );
 
-/**
- * Measures whether the pinned rows, the head and the sticky footer together are
- * higher than the table box. Then the pinned rows are loose: none is sticky.
- * `topHeight` is the height of a loose top body above virtual rows, else 0.
- * One ResizeObserver covers the height changes that do not render the body.
- */
+// Pinned rows that do not fit in the table box are loose (not sticky), and the
+// ResizeObserver covers the height changes that do not render the body.
 const useLoosePinnedRows = <TData extends ST_RowData>(
   table: ST_TableInstance<TData>,
   {
@@ -61,6 +58,7 @@ const useLoosePinnedRows = <TData extends ST_RowData>(
   } = table;
   const [isLoose, setIsLoose] = useState(false);
   const [topHeight, setTopHeight] = useState(0);
+  const measuredRef = useRef({ isLoose, topHeight });
 
   const measure = useCallback(() => {
     const bodies = tableRef.current?.tBodies;
@@ -82,8 +80,17 @@ const useLoosePinnedRows = <TData extends ST_RowData>(
       }
     }
     const overflows = getPinnedStackOverflows({ pinnedHeight, table });
+    const looseTopHeight = overflows && enableRowVirtualization ? top : 0;
+    // Setting an unchanged state here would still render the body once more.
+    if (
+      overflows === measuredRef.current.isLoose &&
+      looseTopHeight === measuredRef.current.topHeight
+    ) {
+      return;
+    }
+    measuredRef.current = { isLoose: overflows, topHeight: looseTopHeight };
     setIsLoose(overflows);
-    setTopHeight(overflows && enableRowVirtualization ? top : 0);
+    setTopHeight(looseTopHeight);
   }, [
     enableRowVirtualization,
     hasBottomBody,
