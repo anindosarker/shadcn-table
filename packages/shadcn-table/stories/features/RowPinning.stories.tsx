@@ -1207,21 +1207,26 @@ const pinnedEmails = (canvasElement: HTMLElement) =>
 const rowWith = (canvasElement: HTMLElement, email: string) =>
   bodyRows(canvasElement).find((row) => row.textContent?.includes(email))!;
 
-const openTooltip = '[data-slot="tooltip-content"]';
+const tooltipContent = '[data-slot="tooltip-content"]';
+
+/** A closing tooltip stays in the page until its exit animation ends. */
+const tooltipsGone = () =>
+  waitFor(() => expect(document.querySelector(tooltipContent)).toBeNull(), {
+    timeout: 3000,
+  });
 
 /** The accessible name of the button and its tooltip are both `text`. */
 const expectNameAndTooltip = async (button: HTMLElement, text: string) => {
   expect(button).toHaveAccessibleName(text);
+  await tooltipsGone();
   button.focus();
   await within(document.body).findByText(
     text,
-    { selector: openTooltip },
+    { selector: tooltipContent },
     { timeout: 3000 },
   );
   button.blur();
-  await waitFor(() => expect(document.querySelector(openTooltip)).toBeNull(), {
-    timeout: 3000,
-  });
+  await tooltipsGone();
 };
 
 /** A trusted key in the Vitest run; Storybook itself has only `userEvent`. */
