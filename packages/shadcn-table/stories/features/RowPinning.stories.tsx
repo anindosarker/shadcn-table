@@ -6,6 +6,7 @@ import {
   ShadcnTable,
   useShadcnTable,
 } from '@/components/ui/shadcn-table';
+import { ST_Localization_ES } from '@/components/ui/shadcn-table/shared/locales/es';
 import { faker } from '@faker-js/faker';
 import { type Meta, type StoryContext } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -1206,6 +1207,42 @@ const pinnedEmails = (canvasElement: HTMLElement) =>
 const rowWith = (canvasElement: HTMLElement, email: string) =>
   bodyRows(canvasElement).find((row) => row.textContent?.includes(email))!;
 
+const openTooltip = '[data-slot="tooltip-content"]';
+
+/** The accessible name of the button and its tooltip are both `text`. */
+const expectNameAndTooltip = async (button: HTMLElement, text: string) => {
+  expect(button).toHaveAccessibleName(text);
+  button.focus();
+  await within(document.body).findByText(
+    text,
+    { selector: openTooltip },
+    { timeout: 3000 },
+  );
+  button.blur();
+  await waitFor(() => expect(document.querySelector(openTooltip)).toBeNull(), {
+    timeout: 3000,
+  });
+};
+
+/** A trusted key in the Vitest run; Storybook itself has only `userEvent`. */
+const pressEnter = () =>
+  (
+    (
+      globalThis as {
+        stBrowserUserEvent?: { keyboard: (text: string) => Promise<void> };
+      }
+    ).stBrowserUserEvent ?? userEvent
+  ).keyboard('{Enter}');
+
+/** The names and tooltips of all buttons of a row, in their order. */
+const expectRowButtons = async (row: HTMLElement, texts: string[]) => {
+  const buttons = within(row).getAllByRole('button');
+  expect(buttons).toHaveLength(texts.length);
+  for (const [index, text] of texts.entries()) {
+    await expectNameAndTooltip(buttons[index]!, text);
+  }
+};
+
 /** The docs example `sticky-row-pinning`: the same columns, options and data. */
 const StickyRowPinningTable = () => {
   const columns = usePinColumns();
@@ -1249,6 +1286,9 @@ export const StickyRowPinning = {
     await waitFor(() =>
       expect(pinnedEmails(canvasElement)).toEqual(['rkholer33@yopmail.com']),
     );
+    await expectRowButtons(rowWith(canvasElement, 'rkholer33@yopmail.com'), [
+      'Unpin',
+    ]);
   },
 };
 
@@ -1320,6 +1360,57 @@ export const StaticRowPinning = {
       expect(bodyRows(canvasElement)).toHaveLength(pinData.length),
     );
     expect(pinnedEmails(canvasElement)).toEqual([toTop, toBottom]);
+
+    const byKey = pinData[0]!.email;
+    await expectRowButtons(rowWith(canvasElement, byKey), [
+      'Pin to top',
+      'Pin to bottom',
+    ]);
+    await expectRowButtons(rowWith(canvasElement, toTop), ['Unpin']);
+    await expectRowButtons(rowWith(canvasElement, toBottom), ['Unpin']);
+
+    within(rowWith(canvasElement, byKey))
+      .getByRole('button', { name: 'Pin to top' })
+      .focus();
+    await pressEnter();
+    await waitFor(() =>
+      expect(pinnedEmails(canvasElement)).toEqual([toTop, byKey, toBottom]),
+    );
+    expect(rowWith(canvasElement, byKey).parentElement).toBe(
+      rowWith(canvasElement, toTop).parentElement,
+    );
+  },
+};
+
+/** The Spanish locale has no `pinToTop` and no `pinToBottom`. */
+export const PinButtonsInSpanish = {
+  render: () => (
+    <ShadcnTable
+      columns={columns}
+      data={fewRows}
+      enableRowPinning
+      localization={ST_Localization_ES}
+      rowPinningDisplayMode="top-and-bottom"
+    />
+  ),
+  play: async ({ canvas, canvasElement }: StoryContext) => {
+    await canvas.findAllByText(fewRows[0]!.email);
+    for (const button of canvas.getAllByRole('button')) {
+      expect(button).toHaveAccessibleName();
+    }
+    await expectRowButtons(bodyRows(canvasElement)[1]!, [
+      'Pin to top',
+      'Pin to bottom',
+    ]);
+    await userEvent.click(
+      within(bodyRows(canvasElement)[1]!).getByRole('button', {
+        name: 'Pin to top',
+      }),
+    );
+    await waitFor(() =>
+      expect(bodyRows(canvasElement)[0]).toHaveTextContent(fewRows[1]!.email),
+    );
+    await expectRowButtons(bodyRows(canvasElement)[0]!, ['Desanclar']);
   },
 };
 
