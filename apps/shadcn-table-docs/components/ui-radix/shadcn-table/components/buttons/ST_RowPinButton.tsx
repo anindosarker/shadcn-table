@@ -40,14 +40,18 @@ export const ST_RowPinButton = <TData extends ST_RowData>({
     <Subscribe source={table.atoms.rowPinning}>
       {() => {
         const isPinned = row.getIsPinned();
+        const label = isPinned
+          ? localization.unpin
+          : rowPinningDisplayMode === 'top-and-bottom'
+            ? pinningPosition === 'top'
+              ? localization.pinToTop
+              : localization.pinToBottom
+            : localization.pin;
 
         return (
-          <ST_Tooltip
-            open={tooltipOpened}
-            title={isPinned ? localization.unpin : localization.pin}
-          >
+          <ST_Tooltip open={tooltipOpened} title={label}>
             <Button
-              aria-label={localization.pin}
+              aria-label={label}
               onBlur={() => setTooltipOpened(false)}
               onClick={handleTogglePin}
               onFocus={() => setTooltipOpened(true)}

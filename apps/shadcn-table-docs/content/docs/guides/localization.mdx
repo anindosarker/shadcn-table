@@ -57,7 +57,7 @@ return <ShadcnTable table={table} />;
 
 ### Keys for the Toolbar and Column Menu
 
-The strings of the filter chips, the sort editor, the view settings panel, the column menu items, the locked column cue and the scroll cues (for example `addFilter`, `clearFilters`, `addSort`, `deleteSort`, `sortsCount`, `viewSettings`, `resetView`, `rowNumbers`, `pinToStart`, `pinToEnd`, `hideThisColumn`, `fixedPosition`, `scrollLeft`, `scrollRight`) are optional keys of `ST_Localization`. They ship with English values only. Every other built-in locale leaves them out, and the table falls back to the English text for any key a locale does not set, so a full locale object such as `ST_Localization_DE` keeps working and you can add just the new keys you want to translate:
+The strings of the filter chips, the sort editor, the view settings panel, the column menu items, the locked column cue, the scroll cues and the two row pin buttons of the mode `top-and-bottom` (for example `addFilter`, `clearFilters`, `addSort`, `deleteSort`, `sortsCount`, `viewSettings`, `resetView`, `rowNumbers`, `pinToStart`, `pinToEnd`, `pinToTop`, `pinToBottom`, `hideThisColumn`, `fixedPosition`, `scrollLeft`, `scrollRight`) are optional keys of `ST_Localization`. They ship with English values only. Every other built-in locale leaves them out, and the table falls back to the English text for any key a locale does not set, so a full locale object such as `ST_Localization_DE` keeps working and you can add just the new keys you want to translate:
 
 ```jsx
 import { ST_Localization_DE } from '@/components/ui/shadcn-table/shared/locales/de';

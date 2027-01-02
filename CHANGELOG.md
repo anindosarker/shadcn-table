@@ -9,6 +9,12 @@ publishes the section as the GitHub release notes.
 
 ## Unreleased
 
+### Added
+
+#### Spec 33 Names of the pin buttons
+
+- The localization has two optional keys, `pinToTop` and `pinToBottom`, for the two pin buttons of a row in the row pinning mode `top-and-bottom`. Their English texts are "Pin to top" and "Pin to bottom"; a locale without the keys shows the English texts (D56).
+
 ### Changed
 
 #### Spec 33 Keys of controls in a cell
@@ -34,6 +40,10 @@ publishes the section as the GitHub release notes.
 
 - `Enter` and `Space` on a focused button or checkbox inside a cell now go to that control, on Base UI, Radix UI and React Aria (D56). The button that pins a row to the top pins it to the top; before, the row went to the bottom on Base UI and Radix UI. The column actions button and the header name button open their menu and sort nothing. A checkbox changes one time on `Space`, and `Shift` with `Space` selects the range up to its row. The expand button runs its own handler, with the `onClick` of `stExpandButtonProps`.
 - On React Aria `Space` on a focused row checkbox selects the row; before, the row was selected and unselected at once. The row checkbox and the select all checkbox take their selection from the change of the checkbox, no longer from `onClick`, and every handler in `stSelectCheckboxProps` and `stSelectAllCheckboxProps` is still called (D57).
+
+#### Spec 33 Names of the pin buttons
+
+- A pin button now says what it does, in its name and its tooltip, on Base UI, Radix UI and React Aria: "Pin to top" and "Pin to bottom" in the row pinning mode `top-and-bottom`, and "Unpin" on a pinned row. Before, the name was always "Pin", so a screen reader could not tell the two buttons apart (D56).
 
 ## 1.1.8 - 2027-01-02
 

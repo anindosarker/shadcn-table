@@ -480,7 +480,7 @@ const bodyRows = (canvasElement: HTMLElement) => [
 ];
 
 const pinButton = (row: HTMLElement) =>
-  within(row).getByRole('button', { name: 'Pin' });
+  within(row).getByRole('button', { name: /^(Pin|Unpin)$/ });
 
 /**
  * `rowPinningDisplayMode: 'top'`: a pinned row moves to the top of the body
@@ -645,7 +645,7 @@ EveryRowPinned.play = async ({ canvas, canvasElement, step }: StoryContext) => {
       for (const index of fewRows.keys()) {
         // In `top-and-bottom` the last button pins to the bottom.
         const buttons = within(unpinnedRow(index)!).getAllByRole('button', {
-          name: 'Pin',
+          name: /^Pin( to (top|bottom))?$/,
         });
         await userEvent.click(index === 2 ? buttons.at(-1)! : buttons[0]!);
         await waitFor(() => expect(pinnedRows()).toHaveLength(index + 1));
@@ -1287,7 +1287,9 @@ export const StickyRowPinning = {
     );
     const pinned = rowWith(canvasElement, 'egarcia@yopmail.com');
     expect(getComputedStyle(pinned).position).toBe('sticky');
-    await userEvent.click(within(pinned).getByRole('button', { name: 'Pin' }));
+    await userEvent.click(
+      within(pinned).getByRole('button', { name: 'Unpin' }),
+    );
     await waitFor(() =>
       expect(pinnedEmails(canvasElement)).toEqual(['rkholer33@yopmail.com']),
     );
@@ -1329,7 +1331,7 @@ export const StaticRowPinning = {
     const toTop = pinData[5]!.email;
     await userEvent.click(
       within(rowWith(canvasElement, toTop)).getAllByRole('button', {
-        name: 'Pin',
+        name: /^Pin to (top|bottom)$/,
       })[0]!,
     );
     await waitFor(() => {
@@ -1340,7 +1342,7 @@ export const StaticRowPinning = {
     const toBottom = pinData[6]!.email;
     await userEvent.click(
       within(rowWith(canvasElement, toBottom)).getAllByRole('button', {
-        name: 'Pin',
+        name: /^Pin to (top|bottom)$/,
       })[1]!,
     );
     await waitFor(() => {
