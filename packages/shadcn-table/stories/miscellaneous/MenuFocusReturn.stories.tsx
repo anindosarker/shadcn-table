@@ -159,8 +159,9 @@ const trustedKeyboard = () =>
     }
   ).stBrowserUserEvent;
 
-const pressKeys = (keys: string) =>
-  (trustedKeyboard() ?? userEvent).keyboard(keys);
+const pressKeys = async (keys: string) => {
+  await (trustedKeyboard() ?? userEvent).keyboard(keys);
+};
 
 /** Reads `userAgentData` as macOS: a Linux browser has no key for this shortcut. */
 const withMacPlatform = async (run: () => Promise<void>) => {
