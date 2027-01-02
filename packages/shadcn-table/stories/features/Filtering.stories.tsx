@@ -1542,6 +1542,137 @@ export const GlobalModeMenuAfterResize = {
   },
 };
 
+type Reading = { name: string; score: number; note: string };
+
+const readingData: Reading[] = [
+  { name: 'Ada', note: 'First', score: 12 },
+  { name: 'Ben', note: 'Second', score: 25 },
+];
+
+const readingColumns: ST_ColumnDef<Reading>[] = [
+  { accessorKey: 'name', header: 'Name', icon: UserIcon },
+  { accessorKey: 'score', header: 'Score', icon: HashIcon },
+  { accessorKey: 'note', header: 'Note', icon: MapIcon },
+];
+
+const popoverModeMenuAfterResizePlay = async (
+  { canvasElement }: StoryContext,
+  testId: 'fill' | 'rtl',
+) => {
+  const body = within(document.body);
+  const frame = await within(canvasElement).findByTestId(testId);
+  await within(frame).findByText('Ada');
+  await userEvent.click(
+    filterHeaderCell(frame, 'Score').querySelector<HTMLElement>(
+      '[aria-expanded]:not([aria-haspopup="menu"])',
+    )!,
+  );
+  const modeButton = await body.findByRole('button', {
+    name: 'Change filter mode',
+  });
+  await animationsEnded();
+  await userEvent.click(modeButton);
+  const menu = await body.findByRole('menu');
+  await animationsEnded();
+
+  // The menu opens at the end edge of its button, from the button's middle.
+  const expectAtButton = (step: string) => {
+    const a = modeButton.getBoundingClientRect();
+    const b = menu.getBoundingClientRect();
+    expect(
+      Math.abs(b.left - a.right),
+      `${step}: menu beside the mode button`,
+    ).toBeLessThanOrEqual(8);
+    expect(
+      Math.abs(b.top - (a.top + a.height / 2)),
+      `${step}: menu top to the middle of the mode button`,
+    ).toBeLessThanOrEqual(8);
+  };
+  const resize = (width: number) => {
+    frame.style.width = `${width}px`;
+    window.dispatchEvent(new Event('resize'));
+  };
+  const expectFollows = async (step: string, movedFrom: number) => {
+    await waitFor(() =>
+      expect(
+        Math.abs(modeButton.getBoundingClientRect().left - movedFrom),
+        `${step}: the resize moves the mode button`,
+      ).toBeGreaterThan(20),
+    );
+    // React Aria's popover glides to its new place; the menu follows it there.
+    await animationsEnded();
+    await waitFor(() => expectAtButton(step));
+    await animationsEnded();
+    expectAtButton(step);
+  };
+
+  expectAtButton('open');
+  // Base UI and Radix UI move the popover before the event of a real window
+  // resize; a play can only resize the frame and send the event.
+  if (ST_BASE !== 'aria') return;
+  for (const [step, width] of [
+    ['100 px narrower', 800],
+    ['back', 900],
+    ['100 px wider', 1000],
+    ['back again', 900],
+  ] as const) {
+    const { left } = modeButton.getBoundingClientRect();
+    resize(width);
+    await expectFollows(step, left);
+  }
+
+  // The second resize comes while the popover still glides from the first.
+  const { left } = modeButton.getBoundingClientRect();
+  resize(850);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  resize(800);
+  await expectFollows('two resizes', left);
+};
+
+// D58: the filter popover moves when its column moves on a resize; the open
+// mode menu is at its button once the popover has come to rest.
+export const PopoverModeMenuAfterResize = {
+  render: () => (
+    <div className="flex flex-col gap-8">
+      <div className="w-[900px]" data-testid="fill">
+        <ShadcnTable
+          columnFilterDisplayMode="popover"
+          columns={readingColumns}
+          data={readingData}
+        />
+      </div>
+      <div className="w-[900px]" data-testid="rtl" dir="rtl">
+        <ShadcnTable
+          columnFilterDisplayMode="popover"
+          columns={readingColumns}
+          data={readingData}
+          layoutMode="grid-no-grow"
+        />
+      </div>
+    </div>
+  ),
+  play: async (context: StoryContext) => {
+    await context.step('Columns That Fill The Width', () =>
+      popoverModeMenuAfterResizePlay(context, 'fill'),
+    );
+    await remountStory();
+    await context.step('Fixed Columns Right To Left', () =>
+      popoverModeMenuAfterResizePlay(context, 'rtl'),
+    );
+    await remountStory();
+    await context.step('A Page With No Transitions', async () => {
+      const style = document.createElement('style');
+      style.textContent = '* { transition: none !important; }';
+      document.head.append(style);
+      try {
+        await popoverModeMenuAfterResizePlay(context, 'fill');
+      } finally {
+        style.remove();
+      }
+    });
+  },
+};
+
 // D88: typed column filters commit through one debounced call per field.
 type DebouncePerson = {
   birthDate: string;
