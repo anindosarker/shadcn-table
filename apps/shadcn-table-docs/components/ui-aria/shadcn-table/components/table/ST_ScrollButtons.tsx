@@ -20,6 +20,28 @@ const scrollButtonClassName =
 const openMenuButton =
   ':is([aria-haspopup="menu"], [aria-haspopup="true"])[aria-expanded="true"]';
 
+// The button of a column's filter popover, its popover open; React Aria gives it
+// no `aria-haspopup`.
+const openFilterButton =
+  'thead button[aria-expanded="true"]:not([aria-haspopup])';
+
+/**
+ * Calls `onRest` once `box` has kept its scroll position for 20 frames, for a
+ * browser with no `scrollend` (Safari before 26.2). Returns its cancel.
+ */
+const watchRest = (box: HTMLElement, onRest: () => void) => {
+  let left = box.scrollLeft;
+  let stillFrames = 0;
+  const check = () => {
+    stillFrames = box.scrollLeft === left ? stillFrames + 1 : 0;
+    left = box.scrollLeft;
+    if (stillFrames === 20) onRest();
+    else frame = requestAnimationFrame(check);
+  };
+  let frame = requestAnimationFrame(check);
+  return () => cancelAnimationFrame(frame);
+};
+
 /** Ends the smooth scroll of `box` where it is. */
 const endScroll = (box: HTMLElement) => {
   const left = box.scrollLeft;
@@ -45,6 +67,7 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
 }): ReactNode => {
   const {
     options: {
+      columnFilterDisplayMode,
       icons: { ChevronLeftIcon, ChevronRightIcon },
       localization,
     },
@@ -54,14 +77,21 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
   const stopWatchingRef = useRef<(() => void) | null>(null);
   useEffect(() => () => stopWatchingRef.current?.(), []);
 
+  const openButton =
+    columnFilterDisplayMode === 'popover'
+      ? `${openMenuButton}, ${openFilterButton}`
+      : openMenuButton;
+
   // React Aria places an open menu once and does not follow a scroll, so a
-  // chevron's scroll ends when a menu opens from inside the box.
+  // chevron's scroll ends when a menu or a column's filter popover opens from
+  // inside the box.
   const endScrollOnMenu = (box: HTMLElement) => {
     stopWatchingRef.current?.();
     const stopWatching = () => {
       menuButtons.disconnect();
       cellMenu.unsubscribe();
       box.removeEventListener('scrollend', stopWatching);
+      cancelRest?.();
     };
     const end = () => {
       stopWatching();
@@ -69,8 +99,7 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
     };
     const menuButtons = new MutationObserver((records) => {
       const opened = records.some(
-        ({ target }) =>
-          target instanceof Element && target.matches(openMenuButton),
+        ({ target }) => target instanceof Element && target.matches(openButton),
       );
       if (opened) end();
     });
@@ -83,6 +112,8 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
       if (cell) end();
     });
     box.addEventListener('scrollend', stopWatching);
+    const cancelRest =
+      'onscrollend' in window ? undefined : watchRest(box, stopWatching);
     stopWatchingRef.current = stopWatching;
   };
 

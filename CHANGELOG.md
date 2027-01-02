@@ -13,8 +13,8 @@ publishes the section as the GitHub release notes.
 
 #### Spec 28 Menu place after a scroll and a resize
 
-- On React Aria a menu opened while a scroll chevron still scrolled the table now opens at its button and stays there: the scroll ends when the menu opens. Before, the menu could stand up to 192 px from its button. The chevrons scroll as before when no menu opens (D51).
-- On React Aria a menu stays at its button after a window resize. Before, the filter mode menu of the global search stood 100 px beside its button after the window became 100 px narrower (D51).
+- On React Aria a menu or the filter popover of a column, opened while a scroll chevron still scrolled the table, now opens at its button and stays there: the scroll ends when it opens. Before, the menu could stand up to 192 px from its button and the popover further. The chevrons scroll as before when nothing opens (D51, D58).
+- On React Aria a menu stays at its button after a window resize. Before, the filter mode menu of the global search stood 100 px beside its button after the window became 100 px narrower, and the filter mode menu in the filter popover of a column did not follow the popover (D51, D58).
 
 #### Spec 29 Column width reset mark and group reset
 
