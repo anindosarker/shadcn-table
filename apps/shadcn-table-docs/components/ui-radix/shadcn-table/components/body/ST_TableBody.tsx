@@ -126,18 +126,30 @@ export const ST_TableBody = <TData extends ST_RowData>({
     virtualRows,
   ]);
 
-  const commonRowProps = {
-    columnVirtualizer,
-    numRows: rows.length,
-  };
-
   // The rows are created outside the state subscription, so a full screen or
   // filter change re-renders only the tbody elements, not every row.
+
+  // Only the last body with rows gets `numRows`: its last row ends the table.
+  const bottomRows =
+    !rowPinningDisplayMode?.includes('sticky') && getIsSomeRowsPinned('bottom')
+      ? getBottomRows().map((row, staticRowIndex, pinnedRows) => {
+          const props = {
+            columnVirtualizer,
+            numRows: pinnedRows.length,
+            row,
+            staticRowIndex,
+          };
+          return <ST_TableBodyRow key={row.id} {...props} />;
+        })
+      : null;
+
   const topRows =
     !rowPinningDisplayMode?.includes('sticky') && getIsSomeRowsPinned('top')
-      ? getTopRows().map((row, staticRowIndex) => {
+      ? getTopRows().map((row, staticRowIndex, pinnedRows) => {
           const props = {
-            ...commonRowProps,
+            columnVirtualizer,
+            numRows:
+              bottomRows?.length || rows.length ? undefined : pinnedRows.length,
             row,
             staticRowIndex,
           };
@@ -161,7 +173,8 @@ export const ST_TableBody = <TData extends ST_RowData>({
         row = rows[staticRowIndex];
       }
       const props = {
-        ...commonRowProps,
+        columnVirtualizer,
+        numRows: bottomRows?.length ? undefined : rows.length,
         pinnedRowIds,
         row,
         rowVirtualizer,
@@ -175,18 +188,6 @@ export const ST_TableBody = <TData extends ST_RowData>({
       return <ST_TableBodyRow key={key} {...props} />;
     },
   );
-
-  const bottomRows =
-    !rowPinningDisplayMode?.includes('sticky') && getIsSomeRowsPinned('bottom')
-      ? getBottomRows().map((row, staticRowIndex) => {
-          const props = {
-            ...commonRowProps,
-            row,
-            staticRowIndex,
-          };
-          return <ST_TableBodyRow key={row.id} {...props} />;
-        })
-      : null;
 
   return (
     <table.Subscribe
