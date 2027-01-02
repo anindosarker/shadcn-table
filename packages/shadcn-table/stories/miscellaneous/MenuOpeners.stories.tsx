@@ -323,7 +323,7 @@ export const FilterPopoverDuringChevronScroll = {
       opener,
       pressWithMouse,
       async () =>
-        (await body.findByPlaceholderText('Filter by Column 5')).closest(
+        (await body.findByPlaceholderText('Filter by Column 5')).closest<HTMLElement>(
           '[data-slot="popover-content"]',
         )!,
     );
