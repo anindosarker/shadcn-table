@@ -499,6 +499,26 @@ RowPinningTopMode.play = async ({ canvasElement }: StoryContext) => {
       row.textContent?.includes(data[9].email),
     ),
   ).toHaveLength(1);
+
+  // `keepPinnedRows` is off: no pinned row is left to show, so the message does.
+  await userEvent.click(
+    within(canvasElement).getByRole('button', { name: 'Show/Hide search' }),
+  );
+  const search = within(canvasElement).getByPlaceholderText('Search');
+  await userEvent.type(search, '~~~');
+  await waitFor(() => {
+    expect(
+      canvasElement.querySelectorAll('tbody tr[data-pinned]'),
+    ).toHaveLength(0);
+    expect(
+      within(canvasElement).getByText('No results found'),
+    ).toBeInTheDocument();
+  });
+  await userEvent.clear(search);
+  await waitFor(() => {
+    expect(bodyRows(canvasElement)).toHaveLength(data.length);
+    expect(bodyRows(canvasElement)[0]).toHaveAttribute('data-pinned');
+  });
 };
 
 RowPinningStickyDefaultEnabled.play = async ({
