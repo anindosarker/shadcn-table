@@ -82,8 +82,8 @@ export const ST_ScrollButtons = <TData extends ST_RowData>({
     };
     // The anchor of the cell action menu is added to the box with its menu open.
     const menuButtons = new MutationObserver((records) => {
-      const opened = records.some(({ addedNodes, target }) =>
-        [target, ...addedNodes].some(
+      const opened = records.some(({ addedNodes, target, type }) =>
+        (type === 'childList' ? [...addedNodes] : [target]).some(
           (node) => node instanceof Element && node.matches(openMenuButton),
         ),
       );
