@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 export interface ST_MenuAnchorOptions {
   /** The element the menu opens from; `null` while closed. */
@@ -72,6 +73,9 @@ export const useST_MenuAnchor = ({
     lastAnchorRef.current = anchorEl;
     const measure = () =>
       setMeasured({ anchor: anchorEl, rect: anchorEl.getBoundingClientRect() });
+    // React Aria places the menu in its own resize listener, which must find
+    // the anchor moved.
+    const measureOnResize = () => flushSync(measure);
     const notePress = (event: PointerEvent) => {
       pressedAnchorRef.current =
         event.target instanceof Node && anchorEl.contains(event.target)
@@ -91,13 +95,13 @@ export const useST_MenuAnchor = ({
     const measureAfterCancel = (event: AnimationEvent) => {
       if (anchorEl.getClientRects().length > 0) measureAfterAnimation(event);
     };
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measureOnResize, true);
     window.addEventListener('scroll', measure, true);
     document.addEventListener('animationend', measureAfterAnimation, true);
     document.addEventListener('animationcancel', measureAfterCancel, true);
     document.addEventListener('pointerdown', notePress, true);
     return () => {
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', measureOnResize, true);
       window.removeEventListener('scroll', measure, true);
       document.removeEventListener('animationend', measureAfterAnimation, true);
       document.removeEventListener('animationcancel', measureAfterCancel, true);

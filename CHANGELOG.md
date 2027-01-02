@@ -7,6 +7,15 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 28 Menu place after a scroll and a resize
+
+- On React Aria a menu opened while a scroll chevron still scrolled the table now opens at its button and stays there: the scroll ends when the menu opens. Before, the menu could stand up to 192 px from its button. The chevrons scroll as before when no menu opens (D51).
+- On React Aria a menu stays at its button after a window resize. Before, the filter mode menu of the global search stood 100 px beside its button after the window became 100 px narrower (D51).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
