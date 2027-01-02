@@ -159,3 +159,88 @@ export const FilterMode = {
     );
   },
 };
+
+const wideColumns: ST_ColumnDef<Person>[] = Array.from(
+  { length: 12 },
+  (_, index) => ({
+    accessorKey: index % 2 ? 'lastName' : 'firstName',
+    header: `Column ${index + 1}`,
+    icon: UserIcon,
+    id: `column-${index + 1}`,
+    size: 150,
+  }),
+);
+
+/** Resolves once the box has kept its scroll position for 300 ms. */
+const scrollEnded = async (box: HTMLElement) => {
+  let left = box.scrollLeft;
+  let since = performance.now();
+  while (performance.now() - since < 300) {
+    await new Promise(requestAnimationFrame);
+    if (box.scrollLeft === left) continue;
+    left = box.scrollLeft;
+    since = performance.now();
+  }
+};
+
+// D51: a column menu opened while a scroll chevron still scrolls the table is
+// at its button once the scroll has ended.
+export const ColumnActionsDuringChevronScroll = {
+  render: () => (
+    <div className="w-[800px]">
+      <ShadcnTable columns={wideColumns} data={data} />
+    </div>
+  ),
+  play: async ({ canvasElement }: StoryContext) => {
+    const canvas = within(canvasElement);
+    await canvas.findAllByText('Mason');
+    const right = canvasElement.querySelector<HTMLElement>(
+      'button[aria-label="Scroll right"]',
+    )!;
+    const wrapper = right.parentElement!;
+    const box = wrapper.firstElementChild as HTMLElement;
+    await waitFor(() => expect(wrapper).toHaveAttribute('data-overflow-end'));
+    // In view before the scroll and after it, which hides 80 percent.
+    const opener = canvas.getAllByRole('button', {
+      hidden: true,
+      name: 'Column Actions',
+    })[4];
+    const page = box.clientWidth * 0.8;
+    expect(box.scrollLeft).toBe(0);
+
+    // The press on the opener follows the first scroll event, so the scroll
+    // still runs when the menu opens.
+    const scrolling = new Promise((resolve) =>
+      box.addEventListener('scroll', resolve, { once: true }),
+    );
+    // A real click, as the chevron shows on hover only; vitest.setup.ts.
+    const pointer = (
+      globalThis as {
+        stBrowserUserEvent?: {
+          click: (element: Element) => Promise<void>;
+          hover: (element: Element) => Promise<void>;
+        };
+      }
+    ).stBrowserUserEvent;
+    if (pointer) await pointer.hover(wrapper);
+    await Promise.all([
+      pointer ? pointer.click(right) : right.click(),
+      scrolling.then(() => {
+        expect(box.scrollLeft, 'the scroll still runs').toBeLessThan(page - 1);
+        return userEvent.click(opener);
+      }),
+    ]);
+    const menu = await body.findByRole('menu');
+    await scrollEnded(box);
+    expect(box.scrollLeft, 'the chevron scrolled the table').toBeGreaterThan(0);
+
+    // The gap between the two boxes on each axis, 0 when they overlap; the
+    // menu's side offset is 4 px.
+    const a = opener.getBoundingClientRect();
+    const b = menu.getBoundingClientRect();
+    const gapX = Math.max(0, b.left - a.right, a.left - b.right);
+    const gapY = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+    expect(gapY, 'vertical gap to the button').toBeLessThanOrEqual(8);
+    expect(gapX, 'horizontal gap to the button').toBeLessThanOrEqual(8);
+  },
+};

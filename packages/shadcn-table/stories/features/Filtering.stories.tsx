@@ -1499,6 +1499,49 @@ export const ModePickerByDefaultPopover = {
   },
 };
 
+// D51: the search field moves with the toolbar's end when the window becomes
+// narrower; its open mode menu moves with it.
+export const GlobalModeMenuAfterResize = {
+  render: () => (
+    <div className="w-[900px]" data-testid="frame">
+      <ShadcnTable
+        columns={scoreColumns}
+        data={scoreData}
+        enableGlobalFilterModes
+        initialState={{ showGlobalFilter: true }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }: StoryContext) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('Ada');
+    const modeButton = canvas.getByRole('button', {
+      name: 'Change search mode',
+    });
+    await userEvent.click(modeButton);
+    const menu = await within(document.body).findByRole('menu');
+    await animationsEnded();
+    const openedAt = modeButton.getBoundingClientRect().left;
+
+    canvas.getByTestId('frame').style.width = '800px';
+    window.dispatchEvent(new Event('resize'));
+    expect(
+      openedAt - modeButton.getBoundingClientRect().left,
+      'the resize moves the mode button',
+    ).toBeCloseTo(100, 0);
+    // The gap between the two boxes on each axis, 0 when they overlap; the
+    // menu's side offset is 4 px.
+    await waitFor(() => {
+      const a = modeButton.getBoundingClientRect();
+      const b = menu.getBoundingClientRect();
+      const gapX = Math.max(0, b.left - a.right, a.left - b.right);
+      const gapY = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      expect(gapY, 'vertical gap to the mode button').toBeLessThanOrEqual(8);
+      expect(gapX, 'horizontal gap to the mode button').toBeLessThanOrEqual(8);
+    });
+  },
+};
+
 // D88: typed column filters commit through one debounced call per field.
 type DebouncePerson = {
   birthDate: string;
