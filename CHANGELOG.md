@@ -7,6 +7,14 @@ written while the work happens, under `## Unreleased`, below `### Breaking`,
 last check renames that heading to the version and the date; merging it
 publishes the section as the GitHub release notes.
 
+## Unreleased
+
+### Fixed
+
+#### Spec 30 Bottom line of the last row
+
+- With row pinning in the modes that move pinned rows to the top or the bottom (`top`, `bottom`, `top-and-bottom`, `select-top` and `select-bottom`), only the last row of the table now has no bottom line, on Base UI, Radix UI and React Aria. Before, the line between two rows could be missing and the line at the end of the table could be double (D53).
+
 ## 1.1.8 - 2027-01-02
 
 ### Fixed
